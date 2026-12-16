@@ -1391,7 +1391,7 @@ export function PortfolioView() {
                   <span>Production Work Experience · Source &amp; UI Confidential (NDA)</span>
                 </div>
                 <h3 className="mt-1.5 text-xl font-bold tracking-tight">
-                  Software Developer — Internal HRIS &amp; CRM Business Platforms
+                  Software Developer (Backend &amp; DB Lead) — Enterprise HRIS, ESS &amp; CRM
                 </h3>
               </div>
               <span
@@ -1402,7 +1402,7 @@ export function PortfolioView() {
                   color: "var(--ink-secondary)",
                 }}
               >
-                Laravel · PHP · MySQL
+                PHP · Laravel · MySQL · RBAC
               </span>
             </div>
 
@@ -1416,9 +1416,7 @@ export function PortfolioView() {
                   style={{ backgroundColor: "var(--ink)" }}
                 />
                 <span>
-                  Built and maintained production <strong>HRIS &amp; CRM modules</strong> in
-                  Laravel &amp; MySQL powering daily employee records, role-based access control
-                  (RBAC), and internal approval workflows.
+                  Led backend &amp; database development for an internal <strong>HRIS &amp; mobile-first Employee Self-Service (ESS)</strong> platform featuring biometric attendance imports, automated DTR computation (OT, night diff, PH holidays), and auditable leave ledgers.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
@@ -1427,9 +1425,7 @@ export function PortfolioView() {
                   style={{ backgroundColor: "var(--ink)" }}
                 />
                 <span>
-                  Engineered relational database schemas, automated operational reporting/exports,
-                  and REST endpoints — bringing real backend discipline into AI &amp; n8n
-                  automation architecture.
+                  Engineered multi-tier approval chains, strict role-based ACLs &amp; single-tenant ESS isolation, asset custody registers with SQL views/triggers, and internal <strong>CRM &amp; sales pipeline</strong> modules.
                 </span>
               </li>
             </ul>

@@ -17,7 +17,7 @@ export const PROOF_METRICS = [
   { value: "2 Live Apps", label: "Voice SaaS + Android APK" },
   { value: "5 Systems", label: "8 Self-Hosted n8n Workflows" },
   { value: "98% OCR", label: "Gemini Vision BIR Receipt Accuracy" },
-  { value: "Production", label: "Real Laravel HRIS & CRM Experience" },
+  { value: "Backend Lead", label: "Production HRIS, ESS & CRM" },
 ];
 
 export const STACK_MARQUEE_ITEMS = [
@@ -286,12 +286,12 @@ export const TECH_STACK_EXPLORER: TechStackItem[] = [
   },
   {
     id: "laravel",
-    name: "Laravel & PHP",
+    name: "PHP & Laravel",
     category: "Full-Stack & Mobile",
     role: "Production Enterprise Backend",
-    shippedIn: ["HRIS & CRM Platforms (NDA)", "AgriSys"],
+    shippedIn: ["Enterprise HRIS / ESS / CRM (NDA)", "AgriSys"],
     proof:
-      "Developed production internal HRIS & CRM modules with role-based access control (RBAC), approval workflows, exports, and MySQL schemas.",
+      "Led backend & database architecture for production HRIS, mobile-first ESS, biometric DTR computation, leave ledgers, RBAC/ACL security, and CRM modules.",
   },
   {
     id: "postgres",
