@@ -9,6 +9,7 @@ import {
   Cpu,
   Database,
   Download,
+  FileText,
   Github,
   Layers,
   Linkedin,
@@ -205,6 +206,22 @@ export function PortfolioView() {
             <motion.a
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.97 }}
+              href="/Jerald-Reyes-Resume.pdf"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition hover:opacity-80 sm:inline-flex"
+              style={{
+                backgroundColor: "var(--surface)",
+                borderColor: "var(--border-strong)",
+                color: "var(--ink)",
+              }}
+            >
+              <FileText className="h-3.5 w-3.5" />
+              <span>Resume</span>
+            </motion.a>
+            <motion.a
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
               href={PROFILE.linkedin}
               target="_blank"
               rel="noreferrer"
@@ -308,6 +325,23 @@ export function PortfolioView() {
               >
                 <Smartphone className="h-4 w-4" />
                 <span>Try SnapLedger Mobile</span>
+              </motion.a>
+
+              <motion.a
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.98 }}
+                href="/Jerald-Reyes-Resume.pdf"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2.5 text-sm font-semibold transition hover:opacity-80"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border-strong)",
+                  color: "var(--ink)",
+                }}
+              >
+                <FileText className="h-4 w-4" />
+                <span>Resume PDF</span>
               </motion.a>
 
               <motion.button
@@ -1534,6 +1568,18 @@ export function PortfolioView() {
               >
                 <Linkedin className="h-4 w-4" />
                 <span>LinkedIn</span>
+              </motion.a>
+              <motion.a
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                href="/Jerald-Reyes-Resume.pdf"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition hover:opacity-80"
+                style={{ borderColor: "var(--border-strong)", color: "var(--ink)" }}
+              >
+                <Download className="h-4 w-4" />
+                <span>Resume PDF</span>
               </motion.a>
               <motion.a
                 whileHover={{ y: -2 }}
