@@ -412,7 +412,7 @@ export function PortfolioView() {
                 01 / Live Flagship Products
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                Deployed web &amp; mobile AI systems
+                Deployed Web &amp; Mobile AI Systems
               </h2>
             </div>
             <span className="hidden text-xs sm:inline" style={{ color: "var(--ink-muted)" }}>
@@ -480,7 +480,7 @@ export function PortfolioView() {
                           style={{ backgroundColor: "var(--ink)" }}
                         />
                         <span>
-                          <strong>Zero race conditions:</strong> PostgreSQL partial unique index
+                          <strong>Zero Race Conditions:</strong> PostgreSQL partial unique index
                           blocks concurrent double-bookings across Voice, Web, and Telegram.
                         </span>
                       </li>
@@ -490,7 +490,7 @@ export function PortfolioView() {
                           style={{ backgroundColor: "var(--ink)" }}
                         />
                         <span>
-                          <strong>End-to-end automation bridge:</strong> Dispatches live
+                          <strong>End-to-End Automation Bridge:</strong> Dispatches live
                           confirmation &amp; cancellation webhooks to n8n (04c) for Google Calendar,
                           Gmail, and 24h reminders.
                         </span>
@@ -501,7 +501,7 @@ export function PortfolioView() {
                           style={{ backgroundColor: "var(--ink)" }}
                         />
                         <span>
-                          <strong>Secure ephemeral tokens:</strong> Server mints short-lived
+                          <strong>Secure Ephemeral Tokens:</strong> Server mints short-lived
                           v1alpha tokens so API keys never touch the browser.
                         </span>
                       </li>
@@ -654,7 +654,7 @@ export function PortfolioView() {
                           style={{ backgroundColor: "var(--ink)" }}
                         />
                         <span>
-                          <strong>Zero secrets in mobile bundle:</strong> All Gemini Vision OCR,
+                          <strong>Zero Secrets in Mobile Bundle:</strong> All Gemini Vision OCR,
                           Postgres queries, and Gmail alerts run server-side inside n8n (05a/05b).
                         </span>
                       </li>
@@ -664,7 +664,7 @@ export function PortfolioView() {
                           style={{ backgroundColor: "var(--ink)" }}
                         />
                         <span>
-                          <strong>Silent runtime discovery:</strong> Mobile APK &amp; Web
+                          <strong>Silent Runtime Discovery:</strong> Mobile APK &amp; Web
                           automatically discover the active automation endpoint from Neon config
                           with offline fallback.
                         </span>
@@ -675,7 +675,7 @@ export function PortfolioView() {
                           style={{ backgroundColor: "var(--ink)" }}
                         />
                         <span>
-                          <strong>Dual-role demo mode:</strong> Toggle between Staff &amp; Manager
+                          <strong>Dual-Role Demo Mode:</strong> Toggle between Staff &amp; Manager
                           on one device to test scanning, policy flagging, and approval emails.
                         </span>
                       </li>
@@ -850,7 +850,7 @@ export function PortfolioView() {
                 02 / Interactive System Architecture
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                Trace how data moves end-to-end
+                Trace How Data Moves End-to-End
               </h2>
             </div>
 
@@ -1016,7 +1016,7 @@ export function PortfolioView() {
                 03 / Self-Hosted n8n Engineering
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                5 production systems · 8 workflows
+                5 Production Systems · 8 Workflows
               </h2>
             </div>
 
@@ -1188,7 +1188,7 @@ export function PortfolioView() {
                 04 / Interactive Tech Stack
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                Click any tool to see where I shipped it
+                Click Any Tool to See Where I Shipped It
               </h2>
             </div>
 
@@ -1369,7 +1369,7 @@ export function PortfolioView() {
               05 / Production Experience &amp; Archive
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-              Software engineering background
+              Software Engineering Background
             </h2>
           </div>
 

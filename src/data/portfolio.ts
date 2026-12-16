@@ -8,7 +8,7 @@ export const PROFILE = {
   github: "https://github.com/dev-St0ic",
   linkedin: "https://www.linkedin.com/in/jerald-reyes-775b52455/",
   headline:
-    "I engineer production AI automations, voice agents, and full-stack web & mobile systems.",
+    "I Engineer Production AI Automations, Voice Agents, and Full-Stack Web & Mobile Systems.",
   subheadline:
     "Combining backend software engineering (Laravel, TypeScript, PostgreSQL) with self-hosted n8n orchestration and multimodal LLMs — shipping reliable tools that eliminate manual operations instead of fragile demos.",
 };
@@ -67,7 +67,7 @@ export const ARCHITECTURE_TRACES: ArchitectureTrace[] = [
         tech: "Gemini Live · Telegram Bot",
         detail:
           "Browser connects via server-minted v1alpha ephemeral token; Telegram voice notes (.oga) are transcribed verbatim via Gemini Audio.",
-        latency: "Live stream",
+        latency: "Live Stream",
       },
       {
         node: "2. Atomic Slot Guard",
