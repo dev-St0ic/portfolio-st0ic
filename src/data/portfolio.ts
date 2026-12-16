@@ -14,10 +14,121 @@ export const PROFILE = {
 };
 
 export const PROOF_METRICS = [
-  { value: "2 Live Apps", label: "Web Voice SaaS + Android APK" },
+  { value: "2 Live Apps", label: "Voice SaaS + Android APK" },
   { value: "5 Systems", label: "8 Self-Hosted n8n Workflows" },
-  { value: "Full-Stack", label: "Next.js · Expo · Laravel · Postgres" },
-  { value: "Production", label: "Real CRM & HRIS Engineering" },
+  { value: "98% OCR", label: "Gemini Vision BIR Receipt Accuracy" },
+  { value: "Production", label: "Real Laravel HRIS & CRM Experience" },
+];
+
+export const STACK_MARQUEE_ITEMS = [
+  "n8n Self-Hosted",
+  "Google Gemini Live Voice",
+  "Gemini Vision & Audio",
+  "Next.js 15",
+  "React Native · Expo",
+  "TypeScript",
+  "Laravel · PHP",
+  "PostgreSQL · Neon",
+  "pgvector Hybrid RAG",
+  "Drizzle ORM",
+  "Docker Compose",
+  "Model Context Protocol (MCP)",
+  "Apache Kafka",
+  "Telegram Bot API",
+  "Google Calendar & Gmail API",
+  "Vercel",
+];
+
+export interface ArchitectureStep {
+  node: string;
+  tech: string;
+  detail: string;
+  latency: string;
+}
+
+export interface ArchitectureTrace {
+  id: "frontdesk" | "snapledger";
+  label: string;
+  totalLatency: string;
+  summary: string;
+  steps: ArchitectureStep[];
+}
+
+export const ARCHITECTURE_TRACES: ArchitectureTrace[] = [
+  {
+    id: "frontdesk",
+    label: "FrontDesk AI · Voice & Booking",
+    totalLatency: "~548ms webhook sync",
+    summary:
+      "End-to-end flow from browser voice/Telegram message to atomic Neon Postgres slot lock and automated Calendar + Gmail triggers.",
+    steps: [
+      {
+        node: "1. Voice / Telegram Intake",
+        tech: "Gemini Live · Telegram Bot",
+        detail:
+          "Browser connects via server-minted v1alpha ephemeral token; Telegram voice notes (.oga) are transcribed verbatim via Gemini Audio.",
+        latency: "Live stream",
+      },
+      {
+        node: "2. Atomic Slot Guard",
+        tech: "Neon PostgreSQL · Drizzle",
+        detail:
+          "Partial unique index on (booking_date, start_time) WHERE status = 'confirmed' physically prevents double-booking race conditions.",
+        latency: "42ms",
+      },
+      {
+        node: "3. Bidirectional n8n Bridge",
+        tech: "n8n 04a / 04c Webhook",
+        detail:
+          "Dispatches signed booking.confirmed and booking.cancelled events between Vercel dashboard and self-hosted n8n.",
+        latency: "180ms",
+      },
+      {
+        node: "4. Calendar, Gmail & 24h Cron",
+        tech: "Google API · n8n 04b",
+        detail:
+          "Creates titled Google Calendar event, emails confirmation/cancellation, and queues idempotent 15-min 24h reminder check.",
+        latency: "326ms",
+      },
+    ],
+  },
+  {
+    id: "snapledger",
+    label: "SnapLedger · Mobile OCR & Approvals",
+    totalLatency: "~7.0s full OCR + DB",
+    summary:
+      "Mobile camera receipt capture through Base64-to-binary Gemini Vision OCR, spend-cap policy routing, and async Gmail notifications.",
+    steps: [
+      {
+        node: "1. Mobile Camera Capture",
+        tech: "React Native · Expo SDK 58",
+        detail:
+          "Compresses receipt photo to 1024px JPEG (0.72 quality) and discovers active n8n endpoint silently from Neon runtime config.",
+        latency: "310ms",
+      },
+      {
+        node: "2. Multimodal Vision OCR",
+        tech: "n8n 05a · Gemini Vision",
+        detail:
+          "Converts Base64 to binary file and extracts merchant, date, line items, 12% VAT breakdown, and alcohol/policy flags at 98% accuracy.",
+        latency: "4.8s",
+      },
+      {
+        node: "3. Policy Engine & Postgres",
+        tech: "JS Code Node · Postgres",
+        detail:
+          "Enforces configurable ₱5,000 cap, builds duplicate receipt fingerprint hash, assigns EXP-XXXX code, and responds immediately.",
+        latency: "95ms",
+      },
+      {
+        node: "4. Async Email & Manager Queue",
+        tech: "n8n 05a / 05b · Gmail · Push",
+        detail:
+          "Auto-approved claims fire non-blocking Gmail confirmation; flagged claims route to Manager tab for 1-tap Approve/Decline sync.",
+        latency: "Async",
+      },
+    ],
+  },
 ];
 
 export interface N8nSystem {
@@ -47,7 +158,8 @@ export const N8N_SYSTEMS: N8nSystem[] = [
     ],
     stack: ["n8n", "Gemini Vision", "PostgreSQL", "Gmail", "Expo Push"],
     screenshot: "/screenshots/n8n-05a.jpg",
-    repoUrl: "https://github.com/dev-St0ic/n8n-ai-automations#project-5-snapledger-mobile-ai-receipt-ocr--expense-approval-engine",
+    repoUrl:
+      "https://github.com/dev-St0ic/n8n-ai-automations#project-5-snapledger-mobile-ai-receipt-ocr--expense-approval-engine",
   },
   {
     id: "04",
@@ -63,7 +175,8 @@ export const N8N_SYSTEMS: N8nSystem[] = [
     ],
     stack: ["n8n", "Telegram Bot", "Gemini Audio", "PostgreSQL", "Google Calendar"],
     screenshot: "/screenshots/n8n-04a.jpg",
-    repoUrl: "https://github.com/dev-St0ic/n8n-ai-automations#project-4-ai-omnichannel-booking-concierge-24h-reminders--frontdesk-ai-bridge",
+    repoUrl:
+      "https://github.com/dev-St0ic/n8n-ai-automations#project-4-ai-omnichannel-booking-concierge-24h-reminders--frontdesk-ai-bridge",
   },
   {
     id: "03",
@@ -79,7 +192,8 @@ export const N8N_SYSTEMS: N8nSystem[] = [
     ],
     stack: ["n8n", "AI Agent", "pgvector RAG", "PostgreSQL", "Gmail HITL"],
     screenshot: "/screenshots/n8n-03.jpg",
-    repoUrl: "https://github.com/dev-St0ic/n8n-ai-automations#project-3-autonomous-multi-tool-support-agent--resolveops-integration",
+    repoUrl:
+      "https://github.com/dev-St0ic/n8n-ai-automations#project-3-autonomous-multi-tool-support-agent--resolveops-integration",
   },
   {
     id: "02",
@@ -94,7 +208,8 @@ export const N8N_SYSTEMS: N8nSystem[] = [
       "Automated standardized Google Drive file archiving",
     ],
     stack: ["n8n", "Gemini Vision", "PostgreSQL", "Google Drive", "Gmail"],
-    repoUrl: "https://github.com/dev-St0ic/n8n-ai-automations#project-2-automated-invoice--receipt-extraction--accounting-reconciliation",
+    repoUrl:
+      "https://github.com/dev-St0ic/n8n-ai-automations#project-2-automated-invoice--receipt-extraction--accounting-reconciliation",
   },
   {
     id: "01",
@@ -109,7 +224,101 @@ export const N8N_SYSTEMS: N8nSystem[] = [
       "Zero cold-email auto-sending (HITL Gmail drafts)",
     ],
     stack: ["n8n", "Gemini", "PostgreSQL", "Google Sheets", "Gmail Drafts"],
-    repoUrl: "https://github.com/dev-St0ic/n8n-ai-automations#project-1-ai-lead-enrichment-scoring--instant-follow-up-engine",
+    repoUrl:
+      "https://github.com/dev-St0ic/n8n-ai-automations#project-1-ai-lead-enrichment-scoring--instant-follow-up-engine",
+  },
+];
+
+export interface TechStackItem {
+  id: string;
+  name: string;
+  category: "AI & Automation" | "Full-Stack & Mobile" | "Data & Infra";
+  role: string;
+  shippedIn: string[];
+  proof: string;
+}
+
+export const TECH_STACK_EXPLORER: TechStackItem[] = [
+  {
+    id: "n8n",
+    name: "n8n (Self-Hosted)",
+    category: "AI & Automation",
+    role: "Workflow & Agent Orchestration",
+    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n Portfolio (8 workflows)"],
+    proof:
+      "Built multi-tool AI agents, bidirectional webhook bridges, pause/resume Gmail HITL approvals, and idempotent scheduled cron pipelines.",
+  },
+  {
+    id: "gemini",
+    name: "Google Gemini API",
+    category: "AI & Automation",
+    role: "Live Voice, Vision OCR & Audio",
+    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n 01–05"],
+    proof:
+      "Integrated Gemini Live real-time WebSocket voice (v1alpha ephemeral tokens), 98%-accurate BIR receipt OCR, and Telegram voice-note transcription.",
+  },
+  {
+    id: "rag-mcp",
+    name: "Hybrid RAG & MCP",
+    category: "AI & Automation",
+    role: "Grounded Retrieval & Tool Protocol",
+    shippedIn: ["ResolveOps", "n8n Support Agent 03"],
+    proof:
+      "Engineered PostgreSQL pgvector hybrid semantic + keyword search and Model Context Protocol endpoints for verified refund & SLA citation.",
+  },
+  {
+    id: "nextjs",
+    name: "Next.js 15 & TypeScript",
+    category: "Full-Stack & Mobile",
+    role: "Full-Stack Web Apps & APIs",
+    shippedIn: ["FrontDesk AI", "ResolveOps", "Portfolio"],
+    proof:
+      "Built App Router SaaS dashboards, secure webhook APIs, real-time audio worklet bridges, and strict end-to-end TypeScript codebases.",
+  },
+  {
+    id: "expo",
+    name: "React Native & Expo",
+    category: "Full-Stack & Mobile",
+    role: "Cross-Platform Mobile (Android APK + Web)",
+    shippedIn: ["SnapLedger Mobile"],
+    proof:
+      "Shipped a standalone Expo EAS Android APK + responsive web preview with camera capture, image compression, haptics, and offline AsyncStorage.",
+  },
+  {
+    id: "laravel",
+    name: "Laravel & PHP",
+    category: "Full-Stack & Mobile",
+    role: "Production Enterprise Backend",
+    shippedIn: ["HRIS & CRM Platforms (NDA)", "AgriSys"],
+    proof:
+      "Developed production internal HRIS & CRM modules with role-based access control (RBAC), approval workflows, exports, and MySQL schemas.",
+  },
+  {
+    id: "postgres",
+    name: "PostgreSQL / Neon / Drizzle",
+    category: "Data & Infra",
+    role: "Transactional Data & Concurrency Safety",
+    shippedIn: ["FrontDesk AI", "SnapLedger", "ResolveOps", "n8n 01–05"],
+    proof:
+      "Used partial unique indexes to stop double-booking race conditions, JSONB line-item storage, pgvector embeddings, and serverless Neon pooling.",
+  },
+  {
+    id: "docker",
+    name: "Docker & Cloudflare Tunnels",
+    category: "Data & Infra",
+    role: "Self-Hosted Infrastructure & Sync",
+    shippedIn: ["n8n Stack", "ResolveOps", "SnapLedger Auto-Sync"],
+    proof:
+      "Containerized Postgres, Redis, and n8n with automated PowerShell startup & silent Neon runtime tunnel discovery across Vercel and mobile APK.",
+  },
+  {
+    id: "kafka",
+    name: "Python & Apache Kafka",
+    category: "Data & Infra",
+    role: "Event-Driven Architecture",
+    shippedIn: ["Hotel-Management"],
+    proof:
+      "Designed decoupled producer/consumer event streams for real-time hotel booking and room-state orchestration.",
   },
 ];
 
@@ -134,41 +343,5 @@ export const ENGINEERING_ARCHIVE = [
     description:
       "Event-driven hotel reservation and room-state backend architecture built on Python and Apache Kafka message streaming.",
     url: "https://github.com/dev-St0ic/Hotel-Management",
-  },
-];
-
-export const CORE_STACK = [
-  {
-    group: "AI & Automation",
-    items: [
-      "n8n (Self-Hosted)",
-      "Gemini Live Voice API",
-      "Gemini Vision & Audio",
-      "Hybrid RAG (pgvector)",
-      "MCP",
-      "Webhook Orchestration",
-    ],
-  },
-  {
-    group: "Full-Stack & Mobile",
-    items: [
-      "TypeScript",
-      "Next.js 15 / React",
-      "React Native / Expo",
-      "Laravel / PHP",
-      "Node.js REST APIs",
-      "Tailwind CSS",
-    ],
-  },
-  {
-    group: "Data & Infrastructure",
-    items: [
-      "PostgreSQL / Neon",
-      "MySQL",
-      "Drizzle ORM",
-      "Docker & Compose",
-      "Vercel",
-      "Cloudflare Tunnels",
-    ],
   },
 ];
