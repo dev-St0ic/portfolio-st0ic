@@ -1050,7 +1050,7 @@ export function PortfolioView() {
                 03 / Self-Hosted n8n Engineering
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                5 Production Systems · 8 Workflows
+                4 Production Systems · 7 Workflows
               </h2>
             </div>
 

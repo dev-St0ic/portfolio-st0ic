@@ -15,7 +15,7 @@ export const PROFILE = {
 
 export const PROOF_METRICS = [
   { value: "2 Live Apps", label: "Voice SaaS + Android APK" },
-  { value: "5 Systems", label: "8 Self-Hosted n8n Workflows" },
+  { value: "4 Systems", label: "7 Self-Hosted n8n Workflows" },
   { value: "98% OCR", label: "Gemini Vision BIR Receipt Accuracy" },
   { value: "Backend Lead", label: "Production HRIS, ESS & CRM" },
 ];
@@ -196,22 +196,6 @@ export const N8N_SYSTEMS: N8nSystem[] = [
       "https://github.com/dev-St0ic/n8n-ai-automations#project-3-autonomous-multi-tool-support-agent--resolveops-integration",
   },
   {
-    id: "02",
-    code: "02",
-    title: "Multimodal Invoice Extraction & Math Reconciliation",
-    category: "Finance & Ops",
-    summary:
-      "Extracts PDF/image invoice line items via Gemini Vision, deterministically re-sums subtotal + tax in JavaScript to catch vendor overcharges, blocks duplicate invoice numbers in PostgreSQL, archives renamed files to Google Drive, and alerts Finance on discrepancies.",
-    reliability: [
-      "Deterministic JS arithmetic check (±$0.02 tolerance)",
-      "Primary-key duplicate invoice blocking in Postgres",
-      "Automated standardized Google Drive file archiving",
-    ],
-    stack: ["n8n", "Gemini Vision", "PostgreSQL", "Google Drive", "Gmail"],
-    repoUrl:
-      "https://github.com/dev-St0ic/n8n-ai-automations#project-2-automated-invoice--receipt-extraction--accounting-reconciliation",
-  },
-  {
     id: "01",
     code: "01",
     title: "B2B Lead Enrichment, ICP Scoring & HITL Follow-Up",
@@ -244,7 +228,7 @@ export const TECH_STACK_EXPLORER: TechStackItem[] = [
     name: "n8n (Self-Hosted)",
     category: "AI & Automation",
     role: "Workflow & Agent Orchestration",
-    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n Portfolio (8 workflows)"],
+    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n Portfolio (7 workflows)"],
     proof:
       "Built multi-tool AI agents, bidirectional webhook bridges, pause/resume Gmail HITL approvals, and idempotent scheduled cron pipelines.",
   },
