@@ -421,6 +421,24 @@ export function PortfolioView() {
             <motion.a
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.97 }}
+              href={PROFILE.github}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub profile"
+              className="hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition hover:opacity-80 sm:inline-flex"
+              style={{
+                backgroundColor: "var(--surface)",
+                borderColor: "var(--border-strong)",
+                color: "var(--ink)",
+              }}
+            >
+              <Github className="h-3.5 w-3.5" />
+              <span>GitHub</span>
+            </motion.a>
+
+            <motion.a
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
               href="/Jerald-Reyes-Resume.pdf"
               target="_blank"
               rel="noreferrer"
@@ -551,6 +569,23 @@ export function PortfolioView() {
                 >
                   <FileText className="h-4 w-4" />
                   <span>Resume PDF</span>
+                </motion.a>
+
+                <motion.a
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2.5 text-sm font-semibold transition hover:opacity-80"
+                  style={{
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--border-strong)",
+                    color: "var(--ink)",
+                  }}
+                >
+                  <Github className="h-4 w-4" />
+                  <span>GitHub</span>
                 </motion.a>
 
                 <motion.button
