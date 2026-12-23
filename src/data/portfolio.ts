@@ -40,6 +40,49 @@ export const STACK_MARQUEE_ITEMS = [
   "Vercel",
 ];
 
+export interface SystemTelemetryRow {
+  id: string;
+  name: string;
+  kind: string;
+  status: string;
+  href: string;
+  external?: boolean;
+}
+
+export const HERO_SYSTEMS_LEDGER: SystemTelemetryRow[] = [
+  {
+    id: "frontdesk",
+    name: "FrontDesk AI",
+    kind: "Voice SaaS · Neon + n8n",
+    status: "Live",
+    href: "https://frontdesk-ai-woad.vercel.app/",
+    external: true,
+  },
+  {
+    id: "snapledger",
+    name: "SnapLedger Mobile",
+    kind: "Android APK · Vision OCR",
+    status: "Live",
+    href: "https://snapledger-mobile.vercel.app",
+    external: true,
+  },
+  {
+    id: "reels",
+    name: "Workflow 06 · Reels Engine",
+    kind: "Drive → Gemini → Meta API",
+    status: "Active",
+    href: "#automations",
+  },
+  {
+    id: "resolveops",
+    name: "ResolveOps + Support Agent",
+    kind: "pgvector RAG · MCP · HITL",
+    status: "Open Source",
+    href: "https://github.com/dev-St0ic/ResolveOps",
+    external: true,
+  },
+];
+
 export interface ArchitectureStep {
   node: string;
   tech: string;
@@ -48,7 +91,7 @@ export interface ArchitectureStep {
 }
 
 export interface ArchitectureTrace {
-  id: "frontdesk" | "snapledger";
+  id: "frontdesk" | "snapledger" | "reels";
   label: string;
   totalLatency: string;
   summary: string;
@@ -127,6 +170,43 @@ export const ARCHITECTURE_TRACES: ArchitectureTrace[] = [
         detail:
           "Auto-approved claims fire non-blocking Gmail confirmation; flagged claims route to Manager tab for 1-tap Approve/Decline sync.",
         latency: "Async",
+      },
+    ],
+  },
+  {
+    id: "reels",
+    label: "Workflow 06 · Reels Auto-Poster",
+    totalLatency: "Daily 7:00 PM · Zero Typing",
+    summary:
+      "Hands-free daily publishing pipeline: scans Google Drive for queued videos/photos (falling back to 14 rotating pillars if empty), writes captions with Gemini, publishes via Meta's 3-step Reels API, logs to Sheets, and archives media.",
+    steps: [
+      {
+        node: "1. Drive Queue & Fallback",
+        tech: "Schedule · Google Drive",
+        detail:
+          "Scans drop folder with Always Output Data ON; detects .mp4/.png MIME type or rotates across 14 engineering pillars when empty.",
+        latency: "340ms",
+      },
+      {
+        node: "2. Structured AI Copywriter",
+        tech: "Gemini 3.5 Flash-Lite · Code",
+        detail:
+          "Generates hook, mobile-spaced caption, CTA, and hashtags with Retry On Fail and resilient JSON extraction.",
+        latency: "1.4s",
+      },
+      {
+        node: "3. Multi-Format Meta Router",
+        tech: "Switch · Meta Graph / Reels",
+        detail:
+          "Routes text (/me/feed), binary photos (/me/photos), or 3-step Reels upload (Init → rupload hosted file_url → Publish) via encrypted Header Auth.",
+        latency: "3.2s",
+      },
+      {
+        node: "4. Audit Log & Auto-Archive",
+        tech: "Google Sheets · Drive Move",
+        detail:
+          "Appends Caption, PostID, and Timestamp to Sheets, then moves posted media into Posted/ subfolder for 100% deduplication.",
+        latency: "420ms",
       },
     ],
   },

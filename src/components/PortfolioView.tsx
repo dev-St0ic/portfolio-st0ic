@@ -3,12 +3,15 @@
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import {
   Activity,
+  ArrowRight,
   ArrowUpRight,
   Check,
+  Command,
   Copy,
   Cpu,
   Database,
   Download,
+  Expand,
   FileText,
   Github,
   Layers,
@@ -17,15 +20,18 @@ import {
   Mail,
   Moon,
   Play,
+  Search,
   Smartphone,
   Sun,
+  Terminal,
   Workflow,
   X,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ARCHITECTURE_TRACES,
   ENGINEERING_ARCHIVE,
+  HERO_SYSTEMS_LEDGER,
   N8N_SYSTEMS,
   PROFILE,
   PROOF_METRICS,
@@ -36,6 +42,15 @@ import {
 
 type N8nFilter = "All" | "AI Agents & Voice" | "Finance & Ops" | "Sales & Growth";
 type StackFilter = "All" | TechStackItem["category"];
+type TraceId = "frontdesk" | "snapledger" | "reels";
+
+const NAV_ITEMS = [
+  { id: "flagships", label: "Live Products" },
+  { id: "architecture", label: "Architecture" },
+  { id: "automations", label: "n8n Systems" },
+  { id: "stack", label: "Tech Stack" },
+  { id: "experience", label: "Experience" },
+] as const;
 
 const SNAPLEDGER_SCREENS = [
   { key: "ledger", label: "Ledger", src: "/screenshots/snapledger-ledger.png" },
@@ -51,18 +66,32 @@ function getStackCategoryIcon(cat: TechStackItem["category"]) {
   return Database;
 }
 
+interface CommandItem {
+  id: string;
+  group: "Navigate" | "Live Demos" | "Actions";
+  label: string;
+  hint: string;
+  run: () => void;
+}
+
 export function PortfolioView() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [activeNav, setActiveNav] = useState<string>("flagships");
+  const [manilaTime, setManilaTime] = useState<string>("");
+
   const [n8nFilter, setN8nFilter] = useState<N8nFilter>("All");
   const [stackFilter, setStackFilter] = useState<StackFilter>("All");
   const [selectedTechId, setSelectedTechId] = useState<string>("n8n");
   const [snapTab, setSnapTab] = useState<"ledger" | "scan" | "approvals">("ledger");
 
   // Interactive Architecture Tracer state
-  const [traceId, setTraceId] = useState<"frontdesk" | "snapledger">("frontdesk");
+  const [traceId, setTraceId] = useState<TraceId>("frontdesk");
   const [activeStepIdx, setActiveStepIdx] = useState<number>(0);
   const [isPlayingTrace, setIsPlayingTrace] = useState<boolean>(false);
 
+  // Command Palette & Lightbox state
+  const [cmdOpen, setCmdOpen] = useState<boolean>(false);
+  const [cmdQuery, setCmdQuery] = useState<string>("");
   const [copied, setCopied] = useState(false);
   const [lightbox, setLightbox] = useState<{ src: string; title: string } | null>(null);
 
@@ -73,10 +102,68 @@ export function PortfolioView() {
     restDelta: 0.001,
   });
 
+  // Live Manila UTC+8 Clock
+  useEffect(() => {
+    const formatClock = () => {
+      try {
+        return new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Manila",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        }).format(new Date());
+      } catch {
+        return "UTC+8";
+      }
+    };
+    setManilaTime(formatClock());
+    const id = setInterval(() => setManilaTime(formatClock()), 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Scroll-Spy for Sticky Navbar
+  useEffect(() => {
+    const ids = NAV_ITEMS.map((n) => n.id);
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveNav(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.4] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  // Keyboard shortcuts: Cmd/Ctrl+K for Command Palette, Esc to close modals
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setCmdOpen(false);
+        setLightbox(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const activeTrace =
     ARCHITECTURE_TRACES.find((t) => t.id === traceId) ?? ARCHITECTURE_TRACES[0];
 
-  // Auto-step trace animation when user clicks "Replay Flow"
+  // Auto-step trace animation when user clicks "Trace Flow"
   useEffect(() => {
     if (!isPlayingTrace) return;
     const timer = setInterval(() => {
@@ -87,11 +174,11 @@ export function PortfolioView() {
         }
         return prev + 1;
       });
-    }, 1250);
+    }, 1150);
     return () => clearInterval(timer);
   }, [isPlayingTrace, activeTrace.steps.length]);
 
-  function handleSelectTrace(nextId: "frontdesk" | "snapledger") {
+  function handleSelectTrace(nextId: TraceId) {
     setTraceId(nextId);
     setActiveStepIdx(0);
     setIsPlayingTrace(true);
@@ -118,6 +205,95 @@ export function PortfolioView() {
     }
   }
 
+  const commandItems: CommandItem[] = useMemo(
+    () => [
+      {
+        id: "demo-frontdesk",
+        group: "Live Demos",
+        label: "Open FrontDesk AI Live Demo",
+        hint: "Voice SaaS",
+        run: () => window.open("https://frontdesk-ai-woad.vercel.app/", "_blank"),
+      },
+      {
+        id: "demo-snapledger",
+        group: "Live Demos",
+        label: "Open SnapLedger Mobile Web Demo",
+        hint: "OCR App",
+        run: () => window.open("https://snapledger-mobile.vercel.app", "_blank"),
+      },
+      {
+        id: "demo-apk",
+        group: "Live Demos",
+        label: "Download SnapLedger Android APK",
+        hint: "Expo EAS",
+        run: () =>
+          window.open(
+            "https://expo.dev/accounts/st0icc/projects/snapledger-mobile/builds/9d56ffe9-b6c1-4745-b69f-c21d507fd939",
+            "_blank"
+          ),
+      },
+      {
+        id: "demo-resume",
+        group: "Live Demos",
+        label: "View 1-Page ATS Resume PDF",
+        hint: "PDF",
+        run: () => window.open("/Jerald-Reyes-Resume.pdf", "_blank"),
+      },
+      ...NAV_ITEMS.map((nav) => ({
+        id: `nav-${nav.id}`,
+        group: "Navigate" as const,
+        label: `Jump to ${nav.label}`,
+        hint: `#${nav.id}`,
+        run: () => {
+          document.getElementById(nav.id)?.scrollIntoView({ behavior: "smooth" });
+        },
+      })),
+      {
+        id: "action-email",
+        group: "Actions",
+        label: `Copy Email (${PROFILE.email})`,
+        hint: "Clipboard",
+        run: () => {
+          void handleCopyEmail();
+        },
+      },
+      {
+        id: "action-theme",
+        group: "Actions",
+        label: theme === "light" ? "Switch to Monochrome Dark Mode" : "Switch to Editorial Light Mode",
+        hint: "Theme",
+        run: () => toggleTheme(),
+      },
+      {
+        id: "action-github",
+        group: "Actions",
+        label: "Open GitHub (@dev-St0ic)",
+        hint: "External",
+        run: () => window.open(PROFILE.github, "_blank"),
+      },
+      {
+        id: "action-linkedin",
+        group: "Actions",
+        label: "Open LinkedIn Profile",
+        hint: "External",
+        run: () => window.open(PROFILE.linkedin, "_blank"),
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [theme]
+  );
+
+  const filteredCommands = useMemo(() => {
+    const q = cmdQuery.trim().toLowerCase();
+    if (!q) return commandItems;
+    return commandItems.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.hint.toLowerCase().includes(q) ||
+        item.group.toLowerCase().includes(q)
+    );
+  }, [cmdQuery, commandItems]);
+
   const filteredSystems =
     n8nFilter === "All"
       ? N8N_SYSTEMS
@@ -136,21 +312,26 @@ export function PortfolioView() {
   const activeSnapScreen =
     SNAPLEDGER_SCREENS.find((s) => s.key === snapTab) ?? SNAPLEDGER_SCREENS[0];
 
+  const traceProgressPct =
+    activeTrace.steps.length > 1
+      ? (activeStepIdx / (activeTrace.steps.length - 1)) * 100
+      : 100;
+
   return (
     <div
       className="min-h-screen"
       style={{ backgroundColor: "var(--bg)", color: "var(--ink)" }}
     >
-      {/* Top Sticky Navbar + Razor-Thin Scroll Progress Bar */}
+      {/* Top Sticky Navbar + Scroll-Spy + Razor-Thin Progress Bar */}
       <header
         className="sticky top-0 z-30 backdrop-blur-md"
         style={{
           backgroundColor:
-            theme === "light" ? "rgba(247, 247, 245, 0.88)" : "rgba(16, 16, 15, 0.88)",
+            theme === "light" ? "rgba(246, 245, 241, 0.86)" : "rgba(14, 14, 13, 0.86)",
           borderBottom: "1px solid var(--border)",
         }}
       >
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3.5 sm:px-8">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 sm:px-8">
           <a href="#top" className="group flex items-center gap-2.5">
             <motion.span
               whileHover={{ rotate: -4, scale: 1.05 }}
@@ -160,31 +341,64 @@ export function PortfolioView() {
             >
               JR
             </motion.span>
-            <span className="text-sm font-bold tracking-tight">{PROFILE.name}</span>
+            <div className="flex items-baseline gap-2">
+              <span className="text-sm font-bold tracking-tight">{PROFILE.name}</span>
+              <span
+                className="font-mono-tabular hidden text-[11px] sm:inline"
+                style={{ color: "var(--ink-faint)" }}
+              >
+                {PROFILE.handle}
+              </span>
+            </div>
           </a>
 
           <nav
-            className="hidden items-center gap-6 text-xs font-medium md:flex"
+            className="hidden items-center gap-5 text-xs font-medium lg:flex"
             style={{ color: "var(--ink-muted)" }}
           >
-            <a href="#flagships" className="transition hover:opacity-75">
-              Live Products
-            </a>
-            <a href="#architecture" className="transition hover:opacity-75">
-              Architecture
-            </a>
-            <a href="#automations" className="transition hover:opacity-75">
-              n8n Systems
-            </a>
-            <a href="#stack" className="transition hover:opacity-75">
-              Tech Stack
-            </a>
-            <a href="#experience" className="transition hover:opacity-75">
-              Experience
-            </a>
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeNav === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  className="relative py-1 transition-colors"
+                  style={{ color: isActive ? "var(--ink)" : "var(--ink-muted)" }}
+                >
+                  <span>{item.label}</span>
+                  {isActive ? (
+                    <motion.span
+                      layoutId="activeNavDot"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute bottom-[-3px] left-0 right-0 h-[1.5px]"
+                      style={{ backgroundColor: "var(--ink)" }}
+                    />
+                  ) : null}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-2">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.95 }}
+              onClick={() => {
+                setCmdQuery("");
+                setCmdOpen(true);
+              }}
+              aria-label="Open command palette"
+              className="hidden items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium transition hover:opacity-80 sm:inline-flex"
+              style={{
+                backgroundColor: "var(--surface)",
+                borderColor: "var(--border)",
+                color: "var(--ink-muted)",
+              }}
+            >
+              <Command className="h-3 w-3" />
+              <span className="font-mono-tabular">K</span>
+            </motion.button>
+
             <motion.button
               type="button"
               whileTap={{ scale: 0.92 }}
@@ -203,6 +417,7 @@ export function PortfolioView() {
                 <Sun className="h-3.5 w-3.5" />
               )}
             </motion.button>
+
             <motion.a
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.97 }}
@@ -219,6 +434,7 @@ export function PortfolioView() {
               <FileText className="h-3.5 w-3.5" />
               <span>Resume</span>
             </motion.a>
+
             <motion.a
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.97 }}
@@ -241,155 +457,250 @@ export function PortfolioView() {
         />
       </header>
 
-      {/* Subtle Editorial Dot-Grid Hero Canvas */}
+      {/* Split Editorial Hero Canvas */}
       <div className="editorial-grid-bg border-b" style={{ borderColor: "var(--border)" }}>
-        <div id="top" className="mx-auto max-w-5xl px-5 pb-14 pt-12 sm:px-8 sm:pb-16 sm:pt-16">
-          <motion.section
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: EASE_OUT }}
-            className="max-w-3xl"
-          >
-            <div
-              className="mb-5 inline-flex items-center gap-2.5 rounded-full border px-3 py-1 text-xs font-medium"
-              style={{
-                backgroundColor: "var(--surface)",
-                borderColor: "var(--border)",
-                color: "var(--ink-secondary)",
-              }}
-            >
-              <span
-                className="live-pulse h-2 w-2 rounded-full"
-                style={{ backgroundColor: "var(--emerald)" }}
-              />
-              <span>{PROFILE.availability}</span>
-              <span style={{ color: "var(--ink-faint)" }}>·</span>
-              <span
-                className="font-mono-tabular text-[11px]"
-                style={{ color: "var(--ink-muted)" }}
-              >
-                Manila UTC+8
-              </span>
-            </div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.06, ease: EASE_OUT }}
-              className="text-3xl font-extrabold leading-[1.1] tracking-[-0.035em] sm:text-5xl"
-            >
-              {PROFILE.headline}
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.14, ease: EASE_OUT }}
-              className="mt-5 max-w-2xl text-base leading-relaxed sm:text-lg"
-              style={{ color: "var(--ink-secondary)" }}
-            >
-              {PROFILE.subheadline}
-            </motion.p>
-
-            <motion.div
+        <div id="top" className="mx-auto max-w-6xl px-5 pb-14 pt-12 sm:px-8 sm:pb-16 sm:pt-16">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            {/* Left Editorial Narrative */}
+            <motion.section
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.22, ease: EASE_OUT }}
-              className="mt-7 flex flex-wrap items-center gap-2.5"
+              transition={{ duration: 0.35, ease: EASE_OUT }}
+              className="lg:col-span-7"
             >
-              <motion.a
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                href="https://frontdesk-ai-woad.vercel.app/"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold shadow-sm transition"
-                style={{ backgroundColor: "var(--btn-bg)", color: "var(--btn-ink)" }}
-              >
-                <span>Try FrontDesk AI Live</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </motion.a>
-
-              <motion.a
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                href="https://snapledger-mobile.vercel.app"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border px-4 py-2.5 text-sm font-semibold transition"
-                style={{
-                  backgroundColor: "var(--surface)",
-                  borderColor: "var(--border-strong)",
-                  color: "var(--ink)",
-                }}
-              >
-                <Smartphone className="h-4 w-4" />
-                <span>Try SnapLedger Mobile</span>
-              </motion.a>
-
-              <motion.a
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.98 }}
-                href="/Jerald-Reyes-Resume.pdf"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2.5 text-sm font-semibold transition hover:opacity-80"
-                style={{
-                  backgroundColor: "var(--surface)",
-                  borderColor: "var(--border-strong)",
-                  color: "var(--ink)",
-                }}
-              >
-                <FileText className="h-4 w-4" />
-                <span>Resume PDF</span>
-              </motion.a>
-
-              <motion.button
-                type="button"
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={handleCopyEmail}
-                className="inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2.5 text-sm font-medium transition"
+              <div
+                className="mb-5 inline-flex flex-wrap items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-xs font-medium"
                 style={{
                   backgroundColor: "var(--surface)",
                   borderColor: "var(--border)",
                   color: "var(--ink-secondary)",
                 }}
               >
-                {copied ? (
-                  <>
-                    <Check className="h-4 w-4" style={{ color: "var(--emerald)" }} />
-                    <span>Copied email</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4" />
-                    <span>{PROFILE.email}</span>
-                  </>
-                )}
-              </motion.button>
-            </motion.div>
-          </motion.section>
+                <span
+                  className="live-pulse h-2 w-2 rounded-full"
+                  style={{ backgroundColor: "var(--emerald)" }}
+                />
+                <span>{PROFILE.availability}</span>
+                <span style={{ color: "var(--ink-faint)" }}>·</span>
+                <span
+                  className="font-mono-tabular text-[11px]"
+                  style={{ color: "var(--ink-muted)" }}
+                >
+                  Manila {manilaTime ? `· ${manilaTime}` : "UTC+8"}
+                </span>
+              </div>
+
+              <h1 className="text-3xl font-extrabold leading-[1.09] tracking-[-0.035em] sm:text-5xl lg:text-[3.2rem]">
+                I Engineer Production{" "}
+                <span className="font-serif-editorial whitespace-nowrap pr-0.5 font-normal italic tracking-normal">
+                  AI Automations
+                </span>
+                , Voice Agents, and Full-Stack Systems.
+              </h1>
+
+              <p
+                className="mt-5 max-w-xl text-base leading-relaxed sm:text-[17px]"
+                style={{ color: "var(--ink-secondary)" }}
+              >
+                {PROFILE.subheadline}
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-2.5">
+                <motion.a
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  href="https://frontdesk-ai-woad.vercel.app/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold shadow-sm transition"
+                  style={{ backgroundColor: "var(--btn-bg)", color: "var(--btn-ink)" }}
+                >
+                  <span>Try FrontDesk AI Live</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </motion.a>
+
+                <motion.a
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  href="https://snapledger-mobile.vercel.app"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-4 py-2.5 text-sm font-semibold transition"
+                  style={{
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--border-strong)",
+                    color: "var(--ink)",
+                  }}
+                >
+                  <Smartphone className="h-4 w-4" />
+                  <span>SnapLedger Mobile</span>
+                </motion.a>
+
+                <motion.a
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  href="/Jerald-Reyes-Resume.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2.5 text-sm font-semibold transition hover:opacity-80"
+                  style={{
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--border-strong)",
+                    color: "var(--ink)",
+                  }}
+                >
+                  <FileText className="h-4 w-4" />
+                  <span>Resume PDF</span>
+                </motion.a>
+
+                <motion.button
+                  type="button"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2.5 text-sm font-medium transition"
+                  style={{
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--border)",
+                    color: "var(--ink-secondary)",
+                  }}
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-4 w-4" style={{ color: "var(--emerald)" }} />
+                      <span>Copied Email</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" />
+                      <span>{PROFILE.email}</span>
+                    </>
+                  )}
+                </motion.button>
+              </div>
+            </motion.section>
+
+            {/* Right Tactile Systems Ledger Card */}
+            <motion.aside
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.05, ease: EASE_OUT }}
+              className="lg:col-span-5"
+            >
+              <div className="editorial-card overflow-hidden rounded-2xl border">
+                <div
+                  className="flex items-center justify-between border-b px-5 py-3.5"
+                  style={{
+                    backgroundColor: "var(--surface-elevated)",
+                    borderColor: "var(--border)",
+                  }}
+                >
+                  <div className="flex items-center gap-2">
+                    <Terminal className="h-3.5 w-3.5" style={{ color: "var(--ink-muted)" }} />
+                    <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wider">
+                      Shipped Systems Ledger
+                    </span>
+                  </div>
+                  <span
+                    className="font-mono-tabular inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold"
+                    style={{
+                      backgroundColor: "var(--emerald-bg)",
+                      borderColor: "var(--emerald-border)",
+                      color: "var(--emerald)",
+                    }}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ backgroundColor: "var(--emerald)" }}
+                    />
+                    Verified Live
+                  </span>
+                </div>
+
+                <div className="divide-y" style={{ borderColor: "var(--border)" }}>
+                  {HERO_SYSTEMS_LEDGER.map((row) => (
+                    <a
+                      key={row.id}
+                      href={row.href}
+                      target={row.external ? "_blank" : undefined}
+                      rel={row.external ? "noreferrer" : undefined}
+                      className="group flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.025]"
+                      style={{ borderColor: "var(--border)" }}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 text-sm font-bold tracking-tight">
+                          <span className="truncate">{row.name}</span>
+                        </div>
+                        <div
+                          className="font-mono-tabular mt-0.5 truncate text-[11px]"
+                          style={{ color: "var(--ink-muted)" }}
+                        >
+                          {row.kind}
+                        </div>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span
+                          className="font-mono-tabular rounded-md border px-2 py-0.5 text-[10.5px] font-semibold"
+                          style={{
+                            backgroundColor: "var(--surface-subtle)",
+                            borderColor: "var(--border)",
+                            color: "var(--ink-secondary)",
+                          }}
+                        >
+                          {row.status}
+                        </span>
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          style={{ color: "var(--ink-faint)" }}
+                        />
+                      </div>
+                    </a>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCmdQuery("");
+                    setCmdOpen(true);
+                  }}
+                  className="flex w-full items-center justify-between border-t px-5 py-3 text-left text-[11px] transition hover:opacity-80"
+                  style={{
+                    backgroundColor: "var(--surface-subtle)",
+                    borderColor: "var(--border)",
+                    color: "var(--ink-muted)",
+                  }}
+                >
+                  <span>Quick Jump · Search Demos, Stack &amp; Actions</span>
+                  <span
+                    className="font-mono-tabular rounded border px-1.5 py-0.5 text-[10px] font-semibold"
+                    style={{
+                      backgroundColor: "var(--surface)",
+                      borderColor: "var(--border-strong)",
+                      color: "var(--ink)",
+                    }}
+                  >
+                    ⌘K
+                  </span>
+                </button>
+              </div>
+            </motion.aside>
+          </div>
 
           {/* Mercury-Style Proof Strip */}
           <motion.section
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.28, ease: EASE_OUT }}
-            className="mt-11 grid grid-cols-2 overflow-hidden rounded-2xl border sm:grid-cols-4"
-            style={{
-              backgroundColor: "var(--surface)",
-              borderColor: "var(--border)",
-            }}
+            transition={{ duration: 0.35, delay: 0.1, ease: EASE_OUT }}
+            className="editorial-card mt-11 grid grid-cols-2 divide-x divide-y overflow-hidden rounded-2xl border sm:grid-cols-4 sm:divide-y-0"
+            style={{ borderColor: "var(--border)" }}
           >
-            {PROOF_METRICS.map((item, idx) => (
+            {PROOF_METRICS.map((item) => (
               <div
                 key={item.label}
                 className="p-5 transition-colors"
-                style={{
-                  borderRight:
-                    idx < PROOF_METRICS.length - 1 ? "1px solid var(--border)" : "none",
-                }}
+                style={{ borderColor: "var(--border)" }}
               >
                 <div className="font-mono-tabular text-lg font-bold tracking-tight sm:text-xl">
                   {item.value}
@@ -408,7 +719,7 @@ export function PortfolioView() {
         className="marquee-wrap border-b py-3.5"
         style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
       >
-        <div className="marquee-mask mx-auto max-w-5xl overflow-hidden">
+        <div className="marquee-mask mx-auto max-w-6xl overflow-hidden">
           <div className="marquee-track gap-3">
             {[...STACK_MARQUEE_ITEMS, ...STACK_MARQUEE_ITEMS].map((item, index) => (
               <span
@@ -431,7 +742,7 @@ export function PortfolioView() {
         </div>
       </div>
 
-      <main className="mx-auto max-w-5xl px-5 pb-24 pt-16 sm:px-8">
+      <main className="mx-auto max-w-6xl px-5 pb-24 pt-16 sm:px-8">
         {/* Section 01: Flagship Live Products */}
         <section id="flagships">
           <div
@@ -443,34 +754,31 @@ export function PortfolioView() {
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
                 style={{ color: "var(--ink-muted)" }}
               >
-                01 / Live Flagship Products
+                <span className="font-serif-editorial mr-1.5 text-base italic">01</span>/ Live
+                Flagship Products
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
                 Deployed Web &amp; Mobile AI Systems
               </h2>
             </div>
             <span className="hidden text-xs sm:inline" style={{ color: "var(--ink-muted)" }}>
-              Click any live link or expand screenshots
+              Click any live link or expand previews
             </span>
           </div>
 
           <div className="space-y-8">
-            {/* Flagship 1: FrontDesk AI */}
+            {/* Flagship 1: FrontDesk AI with Browser Chrome */}
             <motion.article
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.5, ease: EASE_OUT }}
-              className="overflow-hidden rounded-2xl border transition-colors"
-              style={{
-                backgroundColor: "var(--surface)",
-                borderColor: "var(--border)",
-              }}
+              className="editorial-card overflow-hidden rounded-2xl border"
             >
               <div className="grid gap-0 lg:grid-cols-12">
                 <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6">
                   <div>
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <span
                         className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
                         style={{
@@ -599,8 +907,9 @@ export function PortfolioView() {
                   </div>
                 </div>
 
+                {/* Minimalist Browser Window Frame */}
                 <div
-                  className="flex items-center justify-center p-5 sm:p-7 lg:col-span-6 lg:border-l lg:border-t-0"
+                  className="flex items-center justify-center p-5 sm:p-8 lg:col-span-6 lg:border-l lg:border-t-0"
                   style={{
                     backgroundColor: "var(--surface-subtle)",
                     borderColor: "var(--border)",
@@ -608,7 +917,7 @@ export function PortfolioView() {
                 >
                   <motion.button
                     type="button"
-                    whileHover={{ scale: 1.015 }}
+                    whileHover={{ y: -3 }}
                     whileTap={{ scale: 0.99 }}
                     onClick={() =>
                       setLightbox({
@@ -616,9 +925,48 @@ export function PortfolioView() {
                         title: "FrontDesk AI — Live Booking & Voice Receptionist Dashboard",
                       })
                     }
-                    className="group overflow-hidden rounded-xl border text-left shadow-sm"
-                    style={{ borderColor: "var(--border-strong)" }}
+                    className="group w-full overflow-hidden rounded-xl border text-left shadow-md transition-shadow hover:shadow-lg"
+                    style={{
+                      backgroundColor: "var(--surface)",
+                      borderColor: "var(--border-strong)",
+                    }}
                   >
+                    <div
+                      className="flex items-center justify-between border-b px-3.5 py-2"
+                      style={{
+                        backgroundColor: "var(--surface-elevated)",
+                        borderColor: "var(--border)",
+                      }}
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: "var(--border-strong)" }}
+                        />
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: "var(--border-strong)" }}
+                        />
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: "var(--border-strong)" }}
+                        />
+                      </div>
+                      <span
+                        className="font-mono-tabular rounded border px-2.5 py-0.5 text-[10px]"
+                        style={{
+                          backgroundColor: "var(--surface)",
+                          borderColor: "var(--border)",
+                          color: "var(--ink-muted)",
+                        }}
+                      >
+                        frontdesk-ai-woad.vercel.app
+                      </span>
+                      <Expand
+                        className="h-3 w-3 opacity-50 transition group-hover:opacity-100"
+                        style={{ color: "var(--ink-muted)" }}
+                      />
+                    </div>
                     <img
                       src="/screenshots/frontdesk-ai.jpg"
                       alt="FrontDesk AI dashboard"
@@ -629,22 +977,18 @@ export function PortfolioView() {
               </div>
             </motion.article>
 
-            {/* Flagship 2: SnapLedger Mobile */}
+            {/* Flagship 2: SnapLedger Mobile with Sleek Device Bezel */}
             <motion.article
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.5, ease: EASE_OUT }}
-              className="overflow-hidden rounded-2xl border"
-              style={{
-                backgroundColor: "var(--surface)",
-                borderColor: "var(--border)",
-              }}
+              className="editorial-card overflow-hidden rounded-2xl border"
             >
               <div className="grid gap-0 lg:grid-cols-12">
                 <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6">
                   <div>
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <span
                         className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
                         style={{
@@ -789,9 +1133,9 @@ export function PortfolioView() {
                   </div>
                 </div>
 
-                {/* Animated Mobile Screen Switcher */}
+                {/* Animated Mobile Screen Switcher inside Matte Device Bezel */}
                 <div
-                  className="flex flex-col items-center justify-center gap-4 p-6 sm:p-7 lg:col-span-6 lg:border-l lg:border-t-0"
+                  className="flex flex-col items-center justify-center gap-4 p-6 sm:p-8 lg:col-span-6 lg:border-l lg:border-t-0"
                   style={{
                     backgroundColor: "var(--surface-subtle)",
                     borderColor: "var(--border)",
@@ -811,7 +1155,7 @@ export function PortfolioView() {
                           key={tab.key}
                           type="button"
                           onClick={() => setSnapTab(tab.key)}
-                          className="relative rounded-full px-3 py-1 font-semibold transition"
+                          className="relative rounded-full px-3.5 py-1 font-semibold transition"
                           style={{
                             color: active ? "var(--btn-ink)" : "var(--ink-muted)",
                           }}
@@ -830,32 +1174,42 @@ export function PortfolioView() {
                     })}
                   </div>
 
-                  <div className="relative flex min-h-[430px] items-center justify-center">
-                    <AnimatePresence mode="wait">
-                      <motion.button
-                        key={activeSnapScreen.key}
-                        type="button"
-                        initial={{ opacity: 0, y: 10, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -10, scale: 0.97 }}
-                        transition={{ duration: 0.24, ease: EASE_OUT }}
-                        whileHover={{ scale: 1.02 }}
-                        onClick={() =>
-                          setLightbox({
-                            src: activeSnapScreen.src,
-                            title: `SnapLedger Mobile — ${activeSnapScreen.label}`,
-                          })
-                        }
-                        className="overflow-hidden rounded-2xl border shadow-md"
-                        style={{ borderColor: "var(--border-strong)", maxWidth: 255 }}
-                      >
-                        <img
-                          src={activeSnapScreen.src}
-                          alt={`SnapLedger ${activeSnapScreen.label}`}
-                          className="h-auto w-full object-contain"
-                        />
-                      </motion.button>
-                    </AnimatePresence>
+                  {/* Titanium Phone Frame */}
+                  <div
+                    className="relative rounded-[2.1rem] border-[5px] p-2 shadow-xl"
+                    style={{
+                      backgroundColor: "#141413",
+                      borderColor: theme === "light" ? "#2d2c2a" : "#3a3935",
+                      width: 266,
+                    }}
+                  >
+                    <div className="mx-auto mb-1.5 h-1.5 w-14 rounded-full bg-white/15" />
+                    <div className="relative min-h-[415px] overflow-hidden rounded-[1.5rem] bg-black">
+                      <AnimatePresence mode="wait">
+                        <motion.button
+                          key={activeSnapScreen.key}
+                          type="button"
+                          initial={{ opacity: 0, x: 14 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -14 }}
+                          transition={{ duration: 0.22, ease: EASE_OUT }}
+                          onClick={() =>
+                            setLightbox({
+                              src: activeSnapScreen.src,
+                              title: `SnapLedger Mobile — ${activeSnapScreen.label}`,
+                            })
+                          }
+                          className="block w-full"
+                        >
+                          <img
+                            src={activeSnapScreen.src}
+                            alt={`SnapLedger ${activeSnapScreen.label}`}
+                            className="h-auto w-full object-contain"
+                          />
+                        </motion.button>
+                      </AnimatePresence>
+                    </div>
+                    <div className="mx-auto mt-2 h-1 w-20 rounded-full bg-white/20" />
                   </div>
                 </div>
               </div>
@@ -863,7 +1217,7 @@ export function PortfolioView() {
           </div>
         </section>
 
-        {/* Section 02: Interactive Architecture Flow Tracer */}
+        {/* Section 02: Interactive System Architecture Flow Tracer (3 Systems + Animated Pipeline Track) */}
         <motion.section
           id="architecture"
           initial={{ opacity: 0, y: 20 }}
@@ -881,7 +1235,8 @@ export function PortfolioView() {
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
                 style={{ color: "var(--ink-muted)" }}
               >
-                02 / Interactive System Architecture
+                <span className="font-serif-editorial mr-1.5 text-base italic">02</span>/
+                Interactive System Architecture
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
                 Trace How Data Moves End-to-End
@@ -890,7 +1245,7 @@ export function PortfolioView() {
 
             <div className="flex flex-wrap items-center gap-2">
               <div
-                className="inline-flex rounded-full border p-1 text-xs"
+                className="inline-flex flex-wrap rounded-full border p-1 text-xs"
                 style={{
                   backgroundColor: "var(--surface)",
                   borderColor: "var(--border)",
@@ -924,7 +1279,7 @@ export function PortfolioView() {
                 type="button"
                 whileTap={{ scale: 0.95 }}
                 onClick={handleReplayTrace}
-                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition hover:opacity-80"
+                className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition hover:opacity-80"
                 style={{
                   backgroundColor: "var(--surface)",
                   borderColor: "var(--border-strong)",
@@ -937,12 +1292,12 @@ export function PortfolioView() {
             </div>
           </div>
 
-          <div
-            className="rounded-2xl border p-6 sm:p-7"
-            style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
-          >
+          <div className="editorial-card rounded-2xl border p-6 sm:p-7">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-              <p className="max-w-2xl text-xs leading-relaxed sm:text-sm" style={{ color: "var(--ink-secondary)" }}>
+              <p
+                className="max-w-2xl text-xs leading-relaxed sm:text-sm"
+                style={{ color: "var(--ink-secondary)" }}
+              >
                 {activeTrace.summary}
               </p>
               <span
@@ -956,6 +1311,20 @@ export function PortfolioView() {
                 <Activity className="h-3 w-3" />
                 <span>{activeTrace.totalLatency}</span>
               </span>
+            </div>
+
+            {/* Animated Signal Rail */}
+            <div className="relative mb-5 hidden px-8 md:block">
+              <div
+                className="h-[2px] w-full rounded-full"
+                style={{ backgroundColor: "var(--border)" }}
+              />
+              <motion.div
+                className="absolute left-8 top-0 h-[2px] rounded-full"
+                style={{ backgroundColor: "var(--emerald)" }}
+                animate={{ width: `calc((100% - 4rem) * ${traceProgressPct / 100})` }}
+                transition={{ duration: 0.35, ease: EASE_OUT }}
+              />
             </div>
 
             <div className="grid gap-3 md:grid-cols-4">
@@ -976,13 +1345,13 @@ export function PortfolioView() {
                     style={{
                       backgroundColor: isActive ? "var(--surface-subtle)" : "var(--surface)",
                       borderColor: isActive ? "var(--ink)" : "var(--border)",
-                      boxShadow: isActive ? "0 4px 18px rgba(0,0,0,0.06)" : "none",
+                      boxShadow: isActive ? "0 6px 20px rgba(0,0,0,0.07)" : "none",
                     }}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className="h-2 w-2 rounded-full"
+                          className={`h-2 w-2 rounded-full ${isActive ? "live-pulse" : ""}`}
                           style={{
                             backgroundColor:
                               isActive || isCompleted ? "var(--emerald)" : "var(--border-strong)",
@@ -1024,7 +1393,10 @@ export function PortfolioView() {
               >
                 <div className="flex items-start gap-2.5">
                   <Cpu className="mt-0.5 h-4 w-4 shrink-0" style={{ color: "var(--ink)" }} />
-                  <div className="text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+                  <div
+                    className="text-xs leading-relaxed"
+                    style={{ color: "var(--ink-secondary)" }}
+                  >
                     <strong style={{ color: "var(--ink)" }}>
                       {activeTrace.steps[activeStepIdx]?.node}:{" "}
                     </strong>
@@ -1036,7 +1408,7 @@ export function PortfolioView() {
           </div>
         </motion.section>
 
-        {/* Section 03: n8n AI Automation Systems */}
+        {/* Section 03: n8n AI Automation Systems — Zero-Orphan Asymmetric Bento Grid */}
         <section id="automations" className="mt-24">
           <div
             className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b pb-4"
@@ -1047,7 +1419,8 @@ export function PortfolioView() {
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
                 style={{ color: "var(--ink-muted)" }}
               >
-                03 / Self-Hosted n8n Engineering
+                <span className="font-serif-editorial mr-1.5 text-base italic">03</span>/
+                Self-Hosted n8n Engineering
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
                 5 Production Systems · 8 Workflows
@@ -1061,7 +1434,7 @@ export function PortfolioView() {
               className="inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
               style={{ color: "var(--ink-secondary)" }}
             >
-              <span>Inspect all JSON blueprints on GitHub</span>
+              <span>Inspect All JSON Blueprints on GitHub</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -1071,132 +1444,262 @@ export function PortfolioView() {
             className="mb-6 flex flex-wrap gap-5 border-b text-xs font-semibold"
             style={{ borderColor: "var(--border)" }}
           >
-            {(["All", "AI Agents & Voice", "Finance & Ops", "Sales & Growth"] as N8nFilter[]).map((cat) => {
-              const active = n8nFilter === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setN8nFilter(cat)}
-                  className="relative pb-2.5 transition"
-                  style={{
-                    color: active ? "var(--ink)" : "var(--ink-muted)",
-                  }}
-                >
-                  <span>{cat}</span>
-                  {active ? (
-                    <motion.span
-                      layoutId="n8nFilterUnderline"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute bottom-[-1px] left-0 right-0 h-[2px]"
-                      style={{ backgroundColor: "var(--ink)" }}
-                    />
-                  ) : null}
-                </button>
-              );
-            })}
+            {(["All", "AI Agents & Voice", "Finance & Ops", "Sales & Growth"] as N8nFilter[]).map(
+              (cat) => {
+                const active = n8nFilter === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setN8nFilter(cat)}
+                    className="relative pb-2.5 transition"
+                    style={{
+                      color: active ? "var(--ink)" : "var(--ink-muted)",
+                    }}
+                  >
+                    <span>{cat}</span>
+                    {active ? (
+                      <motion.span
+                        layoutId="n8nFilterUnderline"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        className="absolute bottom-[-1px] left-0 right-0 h-[2px]"
+                        style={{ backgroundColor: "var(--ink)" }}
+                      />
+                    ) : null}
+                  </button>
+                );
+              }
+            )}
           </div>
 
           <motion.div layout className="grid gap-5 md:grid-cols-2">
             <AnimatePresence mode="popLayout">
-              {filteredSystems.map((sys) => (
-                <motion.article
-                  key={sys.id}
-                  layout
-                  initial={{ opacity: 0, y: 14, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.26, ease: EASE_OUT }}
-                  whileHover={{ y: -3 }}
-                  className="flex flex-col justify-between rounded-2xl border p-6 transition-shadow hover:shadow-md"
-                  style={{
-                    backgroundColor: "var(--surface)",
-                    borderColor: "var(--border)",
-                  }}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="font-mono-tabular rounded-md border px-2 py-0.5 text-[11px] font-semibold"
-                        style={{
-                          backgroundColor: "var(--surface-subtle)",
-                          borderColor: "var(--border)",
-                          color: "var(--ink-secondary)",
-                        }}
-                      >
-                        Workflow {sys.code}
-                      </span>
-                      <span
-                        className="text-[11px] font-medium"
-                        style={{ color: "var(--ink-muted)" }}
-                      >
-                        {sys.category}
-                      </span>
-                    </div>
+              {filteredSystems.map((sys, index) => {
+                const isFeaturedWide =
+                  n8nFilter === "All" && filteredSystems.length % 2 === 1 && index === 0;
 
-                    <h3 className="mt-3 text-lg font-bold tracking-tight">{sys.title}</h3>
-                    <p
-                      className="mt-2 text-xs leading-relaxed sm:text-[13px]"
-                      style={{ color: "var(--ink-secondary)" }}
+                if (isFeaturedWide) {
+                  return (
+                    <motion.article
+                      key={sys.id}
+                      layout
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.97 }}
+                      transition={{ duration: 0.28, ease: EASE_OUT }}
+                      className="editorial-card overflow-hidden rounded-2xl border md:col-span-2"
                     >
-                      {sys.summary}
-                    </p>
+                      <div className="grid gap-0 lg:grid-cols-12">
+                        <div className="flex flex-col justify-between p-6 sm:p-7 lg:col-span-6">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span
+                                className="font-mono-tabular rounded-md border px-2 py-0.5 text-[11px] font-semibold"
+                                style={{
+                                  backgroundColor: "var(--surface-subtle)",
+                                  borderColor: "var(--border)",
+                                  color: "var(--ink-secondary)",
+                                }}
+                              >
+                                Workflow {sys.code} · Featured
+                              </span>
+                              <span
+                                className="text-[11px] font-medium"
+                                style={{ color: "var(--ink-muted)" }}
+                              >
+                                {sys.category}
+                              </span>
+                            </div>
 
-                    {sys.screenshot ? (
-                      <button
-                        type="button"
-                        onClick={() => setLightbox({ src: sys.screenshot!, title: sys.title })}
-                        className="mt-4 block w-full overflow-hidden rounded-xl border transition hover:opacity-90"
-                        style={{ borderColor: "var(--border)" }}
-                      >
-                        <img
-                          src={sys.screenshot}
-                          alt={sys.title}
-                          className="h-36 w-full object-cover object-left"
-                        />
-                      </button>
-                    ) : null}
+                            <h3 className="mt-3 text-xl font-bold tracking-tight">{sys.title}</h3>
+                            <p
+                              className="mt-2 text-xs leading-relaxed sm:text-[13px]"
+                              style={{ color: "var(--ink-secondary)" }}
+                            >
+                              {sys.summary}
+                            </p>
 
-                    <ul className="mt-4 space-y-1.5 text-xs" style={{ color: "var(--ink-muted)" }}>
-                      {sys.reliability.map((bullet) => (
-                        <li key={bullet} className="flex items-start gap-2">
-                          <span
-                            className="mt-1.5 h-1 w-1 shrink-0 rounded-full"
-                            style={{ backgroundColor: "var(--emerald)" }}
-                          />
-                          <span>{bullet}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                            <ul
+                              className="mt-4 space-y-1.5 text-xs"
+                              style={{ color: "var(--ink-muted)" }}
+                            >
+                              {sys.reliability.map((bullet) => (
+                                <li key={bullet} className="flex items-start gap-2">
+                                  <span
+                                    className="mt-1.5 h-1 w-1 shrink-0 rounded-full"
+                                    style={{ backgroundColor: "var(--emerald)" }}
+                                  />
+                                  <span>{bullet}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
 
-                  <div
-                    className="mt-5 flex items-center justify-between gap-3 pt-4"
-                    style={{ borderTop: "1px solid var(--border)" }}
+                          <div
+                            className="mt-5 flex items-center justify-between gap-3 pt-4"
+                            style={{ borderTop: "1px solid var(--border)" }}
+                          >
+                            <div className="flex flex-wrap gap-1.5">
+                              {sys.stack.slice(0, 4).map((tech) => (
+                                <span
+                                  key={tech}
+                                  className="font-mono-tabular rounded border px-1.5 py-0.5 text-[10px]"
+                                  style={{
+                                    backgroundColor: "var(--surface-subtle)",
+                                    borderColor: "var(--border)",
+                                    color: "var(--ink-muted)",
+                                  }}
+                                >
+                                  {tech}
+                                </span>
+                              ))}
+                            </div>
+                            <a
+                              href={sys.repoUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold hover:underline"
+                            >
+                              <span>Blueprint</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </a>
+                          </div>
+                        </div>
+
+                        {sys.screenshot ? (
+                          <div
+                            className="flex items-center justify-center p-5 sm:p-6 lg:col-span-6 lg:border-l"
+                            style={{
+                              backgroundColor: "var(--surface-subtle)",
+                              borderColor: "var(--border)",
+                            }}
+                          >
+                            <motion.button
+                              type="button"
+                              whileHover={{ scale: 1.015 }}
+                              onClick={() => setLightbox({ src: sys.screenshot!, title: sys.title })}
+                              className="group relative w-full overflow-hidden rounded-xl border shadow-sm"
+                              style={{ borderColor: "var(--border-strong)" }}
+                            >
+                              <img
+                                src={sys.screenshot}
+                                alt={sys.title}
+                                className="h-auto w-full object-cover"
+                              />
+                              <span
+                                className="font-mono-tabular absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-semibold opacity-85 backdrop-blur-sm transition group-hover:opacity-100"
+                                style={{
+                                  backgroundColor: "rgba(19, 19, 18, 0.8)",
+                                  borderColor: "rgba(255,255,255,0.16)",
+                                  color: "#ffffff",
+                                }}
+                              >
+                                <Expand className="h-2.5 w-2.5" />
+                                <span>Inspect 15 Nodes</span>
+                              </span>
+                            </motion.button>
+                          </div>
+                        ) : null}
+                      </div>
+                    </motion.article>
+                  );
+                }
+
+                return (
+                  <motion.article
+                    key={sys.id}
+                    layout
+                    initial={{ opacity: 0, y: 14, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.26, ease: EASE_OUT }}
+                    whileHover={{ y: -3 }}
+                    className="editorial-card flex flex-col justify-between rounded-2xl border p-6"
                   >
-                    <div className="flex flex-wrap gap-1.5">
-                      {sys.stack.slice(0, 4).map((tech) => (
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
                         <span
-                          key={tech}
-                          className="font-mono-tabular text-[10.5px]"
-                          style={{ color: "var(--ink-faint)" }}
+                          className="font-mono-tabular rounded-md border px-2 py-0.5 text-[11px] font-semibold"
+                          style={{
+                            backgroundColor: "var(--surface-subtle)",
+                            borderColor: "var(--border)",
+                            color: "var(--ink-secondary)",
+                          }}
                         >
-                          {tech}
+                          Workflow {sys.code}
                         </span>
-                      ))}
+                        <span
+                          className="text-[11px] font-medium"
+                          style={{ color: "var(--ink-muted)" }}
+                        >
+                          {sys.category}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-3 text-lg font-bold tracking-tight">{sys.title}</h3>
+                      <p
+                        className="mt-2 text-xs leading-relaxed sm:text-[13px]"
+                        style={{ color: "var(--ink-secondary)" }}
+                      >
+                        {sys.summary}
+                      </p>
+
+                      {sys.screenshot ? (
+                        <button
+                          type="button"
+                          onClick={() => setLightbox({ src: sys.screenshot!, title: sys.title })}
+                          className="group relative mt-4 block w-full overflow-hidden rounded-xl border transition"
+                          style={{ borderColor: "var(--border)" }}
+                        >
+                          <img
+                            src={sys.screenshot}
+                            alt={sys.title}
+                            className="h-36 w-full object-cover object-left transition duration-300 group-hover:scale-[1.02]"
+                          />
+                        </button>
+                      ) : null}
+
+                      <ul className="mt-4 space-y-1.5 text-xs" style={{ color: "var(--ink-muted)" }}>
+                        {sys.reliability.map((bullet) => (
+                          <li key={bullet} className="flex items-start gap-2">
+                            <span
+                              className="mt-1.5 h-1 w-1 shrink-0 rounded-full"
+                              style={{ backgroundColor: "var(--emerald)" }}
+                            />
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <a
-                      href={sys.repoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold hover:underline"
+
+                    <div
+                      className="mt-5 flex items-center justify-between gap-3 pt-4"
+                      style={{ borderTop: "1px solid var(--border)" }}
                     >
-                      <span>Blueprint</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
-                </motion.article>
-              ))}
+                      <div className="flex flex-wrap gap-1.5">
+                        {sys.stack.slice(0, 4).map((tech) => (
+                          <span
+                            key={tech}
+                            className="font-mono-tabular text-[10.5px]"
+                            style={{ color: "var(--ink-faint)" }}
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                      <a
+                        href={sys.repoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold hover:underline"
+                      >
+                        <span>Blueprint</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  </motion.article>
+                );
+              })}
             </AnimatePresence>
           </motion.div>
         </section>
@@ -1219,7 +1722,8 @@ export function PortfolioView() {
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
                 style={{ color: "var(--ink-muted)" }}
               >
-                04 / Interactive Tech Stack
+                <span className="font-serif-editorial mr-1.5 text-base italic">04</span>/
+                Interactive Tech Stack
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
                 Click Any Tool to See Where I Shipped It
@@ -1284,7 +1788,7 @@ export function PortfolioView() {
                     style={{
                       backgroundColor: isSelected ? "var(--surface)" : "var(--surface-subtle)",
                       borderColor: isSelected ? "var(--ink)" : "var(--border)",
-                      boxShadow: isSelected ? "0 6px 20px rgba(0,0,0,0.06)" : "none",
+                      boxShadow: isSelected ? "var(--card-shadow)" : "none",
                     }}
                   >
                     <div
@@ -1317,11 +1821,8 @@ export function PortfolioView() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.22, ease: EASE_OUT }}
-                  className="flex h-full flex-col justify-between rounded-2xl border p-6"
-                  style={{
-                    backgroundColor: "var(--surface)",
-                    borderColor: "var(--border-strong)",
-                  }}
+                  className="editorial-card flex h-full flex-col justify-between rounded-2xl border p-6"
+                  style={{ borderColor: "var(--border-strong)" }}
                 >
                   <div>
                     <span
@@ -1400,7 +1901,8 @@ export function PortfolioView() {
               className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
               style={{ color: "var(--ink-muted)" }}
             >
-              05 / Production Experience &amp; Archive
+              <span className="font-serif-editorial mr-1.5 text-base italic">05</span>/ Production
+              Experience &amp; Archive
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
               Software Engineering Background
@@ -1408,13 +1910,7 @@ export function PortfolioView() {
           </div>
 
           {/* NDA Work Experience Card */}
-          <div
-            className="rounded-2xl border p-6 sm:p-8"
-            style={{
-              backgroundColor: "var(--surface)",
-              borderColor: "var(--border)",
-            }}
-          >
+          <div className="editorial-card rounded-2xl border p-6 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div
@@ -1450,7 +1946,10 @@ export function PortfolioView() {
                   style={{ backgroundColor: "var(--ink)" }}
                 />
                 <span>
-                  Led backend &amp; database development for an internal <strong>HRIS &amp; mobile-first Employee Self-Service (ESS)</strong> platform featuring biometric attendance imports, automated DTR computation (OT, night diff, PH holidays), and auditable leave ledgers.
+                  Led backend &amp; database development for an internal{" "}
+                  <strong>HRIS &amp; mobile-first Employee Self-Service (ESS)</strong> platform
+                  featuring biometric attendance imports, automated DTR computation (OT, night diff,
+                  PH holidays), and auditable leave ledgers.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
@@ -1459,7 +1958,9 @@ export function PortfolioView() {
                   style={{ backgroundColor: "var(--ink)" }}
                 />
                 <span>
-                  Engineered multi-tier approval chains, strict role-based ACLs &amp; single-tenant ESS isolation, asset custody registers with SQL views/triggers, and internal <strong>CRM &amp; sales pipeline</strong> modules.
+                  Engineered multi-tier approval chains, strict role-based ACLs &amp; single-tenant
+                  ESS isolation, asset custody registers with SQL views/triggers, and internal{" "}
+                  <strong>CRM &amp; sales pipeline</strong> modules.
                 </span>
               </li>
             </ul>
@@ -1474,11 +1975,7 @@ export function PortfolioView() {
                 href={repo.url}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex flex-col justify-between rounded-2xl border p-5 transition-shadow hover:shadow-md"
-                style={{
-                  backgroundColor: "var(--surface)",
-                  borderColor: "var(--border)",
-                }}
+                className="editorial-card group flex flex-col justify-between rounded-2xl border p-5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -1520,11 +2017,7 @@ export function PortfolioView() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5, ease: EASE_OUT }}
-          className="mt-24 rounded-2xl border p-8 sm:p-10"
-          style={{
-            backgroundColor: "var(--surface)",
-            borderColor: "var(--border)",
-          }}
+          className="editorial-card mt-24 rounded-2xl border p-8 sm:p-10"
         >
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-xl">
@@ -1532,10 +2025,13 @@ export function PortfolioView() {
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
                 style={{ color: "var(--ink-muted)" }}
               >
-                06 / Let&apos;s Build
+                <span className="font-serif-editorial mr-1.5 text-base italic">06</span>/ Let&apos;s
+                Build
               </p>
               <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
-                Hiring an AI Automation or Full-Stack Engineer?
+                Hiring an{" "}
+                <span className="font-serif-editorial font-normal italic">AI Automation</span> or
+                Full-Stack Engineer?
               </h2>
               <p
                 className="mt-2 text-sm leading-relaxed"
@@ -1604,9 +2100,116 @@ export function PortfolioView() {
           <span>
             © {new Date().getFullYear()} {PROFILE.name} ({PROFILE.handle})
           </span>
-          <span className="font-mono-tabular">Built with Next.js 15 · Framer Motion · Vercel</span>
+          <span className="font-mono-tabular">
+            Next.js 15 · Framer Motion · Press ⌘K to Navigate
+          </span>
         </footer>
       </main>
+
+      {/* Command Palette (Cmd+K / Ctrl+K) */}
+      <AnimatePresence>
+        {cmdOpen ? (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 px-4 pt-[12vh] backdrop-blur-sm"
+            onClick={() => setCmdOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: -8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: -8 }}
+              transition={{ duration: 0.18, ease: EASE_OUT }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg overflow-hidden rounded-2xl border shadow-2xl"
+              style={{
+                backgroundColor: "var(--surface)",
+                borderColor: "var(--border-strong)",
+              }}
+            >
+              <div
+                className="flex items-center gap-2.5 border-b px-4 py-3"
+                style={{ borderColor: "var(--border)" }}
+              >
+                <Search className="h-4 w-4 shrink-0" style={{ color: "var(--ink-muted)" }} />
+                <input
+                  type="text"
+                  autoFocus
+                  value={cmdQuery}
+                  onChange={(e) => setCmdQuery(e.target.value)}
+                  placeholder="Jump to demo, section, resume, or action..."
+                  className="w-full bg-transparent text-sm outline-none"
+                  style={{ color: "var(--ink)" }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setCmdOpen(false)}
+                  className="font-mono-tabular rounded border px-1.5 py-0.5 text-[10px]"
+                  style={{
+                    borderColor: "var(--border)",
+                    color: "var(--ink-muted)",
+                  }}
+                >
+                  ESC
+                </button>
+              </div>
+
+              <div className="max-h-80 overflow-y-auto p-2">
+                {filteredCommands.length === 0 ? (
+                  <div
+                    className="py-8 text-center text-xs"
+                    style={{ color: "var(--ink-muted)" }}
+                  >
+                    No matching commands.
+                  </div>
+                ) : (
+                  (["Live Demos", "Navigate", "Actions"] as const).map((group) => {
+                    const groupItems = filteredCommands.filter((c) => c.group === group);
+                    if (groupItems.length === 0) return null;
+                    return (
+                      <div key={group} className="mb-2 last:mb-0">
+                        <div
+                          className="font-mono-tabular px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-widest"
+                          style={{ color: "var(--ink-faint)" }}
+                        >
+                          {group}
+                        </div>
+                        {groupItems.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              setCmdOpen(false);
+                              item.run();
+                            }}
+                            className="group flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium transition hover:bg-black/[0.04] dark:hover:bg-white/[0.05]"
+                            style={{ color: "var(--ink)" }}
+                          >
+                            <span className="flex items-center gap-2">
+                              <ArrowRight
+                                className="h-3 w-3 opacity-40 transition group-hover:translate-x-0.5 group-hover:opacity-100"
+                                style={{ color: "var(--ink)" }}
+                              />
+                              <span>{item.label}</span>
+                            </span>
+                            <span
+                              className="font-mono-tabular text-[10px]"
+                              style={{ color: "var(--ink-faint)" }}
+                            >
+                              {item.hint}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       {/* Animated Copy Toast */}
       <AnimatePresence>
@@ -1639,7 +2242,7 @@ export function PortfolioView() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ type: "spring", stiffness: 320, damping: 28 }}
-              className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl border p-3"
+              className="relative max-h-[90vh] max-w-5xl overflow-hidden rounded-2xl border p-3"
               style={{
                 backgroundColor: "var(--surface)",
                 borderColor: "var(--border)",
