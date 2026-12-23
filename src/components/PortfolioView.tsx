@@ -508,12 +508,12 @@ export function PortfolioView() {
                 </span>
               </div>
 
-              <h1 className="text-3xl font-extrabold leading-[1.09] tracking-[-0.035em] sm:text-5xl lg:text-[3.2rem]">
-                I Engineer Production{" "}
-                <span className="font-serif-editorial whitespace-nowrap pr-0.5 font-normal italic tracking-normal">
-                  AI Automations
+              <h1 className="text-4xl font-extrabold leading-[1.06] tracking-[-0.04em] sm:text-5xl lg:text-[3.35rem]">
+                <span className="block">Full-Stack Engineer.</span>
+                <span className="mt-1 block" style={{ color: "var(--ink-muted)" }}>
+                  I Turn Manual Ops Into{" "}
+                  <span style={{ color: "var(--ink)" }}>Live AI Systems.</span>
                 </span>
-                , Voice Agents, and Full-Stack Systems.
               </h1>
 
               <p
@@ -789,8 +789,7 @@ export function PortfolioView() {
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
                 style={{ color: "var(--ink-muted)" }}
               >
-                <span className="font-serif-editorial mr-1.5 text-base italic">01</span>/ Live
-                Flagship Products
+                01 / Live Flagship Products
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
                 Deployed Web &amp; Mobile AI Systems
@@ -1270,8 +1269,7 @@ export function PortfolioView() {
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
                 style={{ color: "var(--ink-muted)" }}
               >
-                <span className="font-serif-editorial mr-1.5 text-base italic">02</span>/
-                Interactive System Architecture
+                02 / Interactive System Architecture
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
                 Trace How Data Moves End-to-End
@@ -1454,8 +1452,7 @@ export function PortfolioView() {
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
                 style={{ color: "var(--ink-muted)" }}
               >
-                <span className="font-serif-editorial mr-1.5 text-base italic">03</span>/
-                Self-Hosted n8n Engineering
+                03 / Self-Hosted n8n Engineering
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
                 5 Production Systems · 8 Workflows
@@ -1757,8 +1754,7 @@ export function PortfolioView() {
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
                 style={{ color: "var(--ink-muted)" }}
               >
-                <span className="font-serif-editorial mr-1.5 text-base italic">04</span>/
-                Interactive Tech Stack
+                04 / Interactive Tech Stack
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
                 Click Any Tool to See Where I Shipped It
@@ -1936,8 +1932,7 @@ export function PortfolioView() {
               className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
               style={{ color: "var(--ink-muted)" }}
             >
-              <span className="font-serif-editorial mr-1.5 text-base italic">05</span>/ Production
-              Experience &amp; Archive
+              05 / Production Experience &amp; Archive
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
               Software Engineering Background
@@ -2060,13 +2055,10 @@ export function PortfolioView() {
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
                 style={{ color: "var(--ink-muted)" }}
               >
-                <span className="font-serif-editorial mr-1.5 text-base italic">06</span>/ Let&apos;s
-                Build
+                06 / Let&apos;s Build
               </p>
               <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
-                Hiring an{" "}
-                <span className="font-serif-editorial font-normal italic">AI Automation</span> or
-                Full-Stack Engineer?
+                Hiring an AI Automation or Full-Stack Engineer?
               </h2>
               <p
                 className="mt-2 text-sm leading-relaxed"

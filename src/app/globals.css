@@ -76,10 +76,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.font-serif-editorial {
-  font-family: "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
-}
-
 .editorial-grid-bg {
   position: relative;
   background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);

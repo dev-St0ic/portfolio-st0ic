@@ -7,10 +7,9 @@ export const PROFILE = {
   email: "jeraldgreyes.dev@gmail.com",
   github: "https://github.com/dev-St0ic",
   linkedin: "https://www.linkedin.com/in/jerald-reyes-775b52455/",
-  headline:
-    "I Engineer Production AI Automations, Voice Agents, and Full-Stack Web & Mobile Systems.",
+  headline: "Full-Stack Engineer. I Turn Manual Ops Into Live AI Systems.",
   subheadline:
-    "Combining backend software engineering (Laravel, TypeScript, PostgreSQL) with self-hosted n8n orchestration and multimodal LLMs — shipping reliable tools that eliminate manual operations instead of fragile demos.",
+    "I'm Jerald Reyes — from production HRIS & CRM backends to self-hosted n8n agents, Voice AI SaaS, and Android apps. Everything below is wired to real databases and live to test.",
 };
 
 export const PROOF_METRICS = [
