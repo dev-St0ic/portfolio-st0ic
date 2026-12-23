@@ -15,7 +15,7 @@ export const PROFILE = {
 
 export const PROOF_METRICS = [
   { value: "2 Live Apps", label: "Voice SaaS + Android APK" },
-  { value: "4 Systems", label: "7 Self-Hosted n8n Workflows" },
+  { value: "5 Systems", label: "8 Self-Hosted n8n Workflows" },
   { value: "98% OCR", label: "Gemini Vision BIR Receipt Accuracy" },
   { value: "Backend Lead", label: "Production HRIS, ESS & CRM" },
 ];
@@ -24,6 +24,7 @@ export const STACK_MARQUEE_ITEMS = [
   "n8n Self-Hosted",
   "Google Gemini Live Voice",
   "Gemini Vision & Audio",
+  "Meta Graph & Reels API",
   "Next.js 15",
   "React Native · Expo",
   "TypeScript",
@@ -135,7 +136,7 @@ export interface N8nSystem {
   id: string;
   code: string;
   title: string;
-  category: "AI Agents & Voice" | "Finance & Ops" | "Sales";
+  category: "AI Agents & Voice" | "Finance & Ops" | "Sales & Growth";
   summary: string;
   reliability: string[];
   stack: string[];
@@ -144,6 +145,23 @@ export interface N8nSystem {
 }
 
 export const N8N_SYSTEMS: N8nSystem[] = [
+  {
+    id: "06",
+    code: "06",
+    title: "Zero-Typing Facebook Page & Reels Auto-Poster",
+    category: "Sales & Growth",
+    summary:
+      "Scheduled daily publishing engine that scans a Google Drive drop folder for videos and images, rotates across 14 engineering content pillars when empty, writes structured captions with Gemini 3.5 Flash-Lite, routes Text, Photo, and 3-step Meta Reels API uploads, logs audit history to Google Sheets, and archives posted files automatically.",
+    reliability: [
+      "Always-Output-Data Drive queue + 14-pillar empty-folder fallback",
+      "Encrypted Header Auth + Meta 3-step Reels upload API",
+      "Closed-loop Sheets audit log & automatic Drive Posted/ archiving",
+    ],
+    stack: ["n8n", "Meta Graph & Reels API", "Gemini 3.5", "Google Drive", "Google Sheets"],
+    screenshot: "/screenshots/n8n-06.png",
+    repoUrl:
+      "https://github.com/dev-St0ic/n8n-ai-automations#project-6-scheduled-multi-format-facebook-page-auto-poster--text-photos--reels",
+  },
   {
     id: "05",
     code: "05a · 05b",
@@ -199,7 +217,7 @@ export const N8N_SYSTEMS: N8nSystem[] = [
     id: "01",
     code: "01",
     title: "B2B Lead Enrichment, ICP Scoring & HITL Follow-Up",
-    category: "Sales",
+    category: "Sales & Growth",
     summary:
       "Scrapes inbound lead websites with fail-safe retries, scores ICP fit (1–10) with strict JSON Structured Outputs, upserts deduplicated records into PostgreSQL and Google Sheets, and drafts tailored Gmail follow-ups for Hot & Warm leads only.",
     reliability: [
@@ -228,16 +246,16 @@ export const TECH_STACK_EXPLORER: TechStackItem[] = [
     name: "n8n (Self-Hosted)",
     category: "AI & Automation",
     role: "Workflow & Agent Orchestration",
-    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n Portfolio (7 workflows)"],
+    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n Portfolio (8 workflows)"],
     proof:
-      "Built multi-tool AI agents, bidirectional webhook bridges, pause/resume Gmail HITL approvals, and idempotent scheduled cron pipelines.",
+      "Built multi-tool AI agents, bidirectional webhook bridges, pause/resume Gmail HITL approvals, Meta Reels publishing pipelines, and idempotent scheduled crons.",
   },
   {
     id: "gemini",
     name: "Google Gemini API",
     category: "AI & Automation",
     role: "Live Voice, Vision OCR & Audio",
-    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n 01–05"],
+    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n 01–06"],
     proof:
       "Integrated Gemini Live real-time WebSocket voice (v1alpha ephemeral tokens), 98%-accurate BIR receipt OCR, and Telegram voice-note transcription.",
   },

@@ -34,7 +34,7 @@ import {
   type TechStackItem,
 } from "@/data/portfolio";
 
-type N8nFilter = "All" | "AI Agents & Voice" | "Finance & Ops" | "Sales";
+type N8nFilter = "All" | "AI Agents & Voice" | "Finance & Ops" | "Sales & Growth";
 type StackFilter = "All" | TechStackItem["category"];
 
 const SNAPLEDGER_SCREENS = [
@@ -1050,7 +1050,7 @@ export function PortfolioView() {
                 03 / Self-Hosted n8n Engineering
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                4 Production Systems · 7 Workflows
+                5 Production Systems · 8 Workflows
               </h2>
             </div>
 
@@ -1071,7 +1071,7 @@ export function PortfolioView() {
             className="mb-6 flex flex-wrap gap-5 border-b text-xs font-semibold"
             style={{ borderColor: "var(--border)" }}
           >
-            {(["All", "AI Agents & Voice", "Finance & Ops", "Sales"] as N8nFilter[]).map((cat) => {
+            {(["All", "AI Agents & Voice", "Finance & Ops", "Sales & Growth"] as N8nFilter[]).map((cat) => {
               const active = n8nFilter === cat;
               return (
                 <button
