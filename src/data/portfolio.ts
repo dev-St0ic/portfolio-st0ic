@@ -14,13 +14,14 @@ export const PROFILE = {
 
 export const PROOF_METRICS = [
   { value: "2 Live Apps", label: "Voice SaaS + Android APK" },
-  { value: "5 Systems", label: "8 Self-Hosted n8n Workflows" },
+  { value: "6 Systems", label: "10 Self-Hosted n8n Workflows" },
   { value: "98% OCR", label: "Gemini Vision BIR Receipt Accuracy" },
   { value: "Backend Lead", label: "Production HRIS, ESS & CRM" },
 ];
 
 export const STACK_MARQUEE_ITEMS = [
   "n8n Self-Hosted",
+  "HubSpot CRM API",
   "Google Gemini Live Voice",
   "Gemini Vision & Audio",
   "Meta Graph & Reels API",
@@ -66,19 +67,18 @@ export const HERO_SYSTEMS_LEDGER: SystemTelemetryRow[] = [
     external: true,
   },
   {
+    id: "hubspot-revops",
+    name: "Workflow 07 · HubSpot RevOps",
+    kind: "CRM Sync · Gemini · Error DLQ",
+    status: "Active",
+    href: "#automations",
+  },
+  {
     id: "reels",
     name: "Workflow 06 · Reels Engine",
     kind: "Drive → Gemini → Meta API",
     status: "Active",
     href: "#automations",
-  },
-  {
-    id: "resolveops",
-    name: "ResolveOps + Support Agent",
-    kind: "pgvector RAG · MCP · HITL",
-    status: "Open Source",
-    href: "https://github.com/dev-St0ic/ResolveOps",
-    external: true,
   },
 ];
 
@@ -225,6 +225,23 @@ export interface N8nSystem {
 
 export const N8N_SYSTEMS: N8nSystem[] = [
   {
+    id: "07",
+    code: "07a · 07b",
+    title: "HubSpot CRM Revenue-Ops Pipeline & Global Error DLQ",
+    category: "Sales & Growth",
+    summary:
+      "End-to-end B2B RevOps pipeline that enriches inbound leads from company websites, scores ICP fit (1–10) with Gemini 3.5 Flash-Lite, upserts Contacts, Companies, and qualified Deals into HubSpot CRM via Service Key auth, drafts HITL Gmail follow-ups, audits into PostgreSQL, and catches failures via a dedicated Error Workflow & Dead-Letter Queue.",
+    reliability: [
+      "Dedicated 07b Error Monitor logs failures to Postgres DLQ + Gmail ops alert",
+      "Idempotent HubSpot contact upsert + PostgreSQL email conflict upsert",
+      "Tier-gated Deal creation & HITL Gmail drafts (icpScore >= 5 only)",
+    ],
+    stack: ["n8n", "HubSpot CRM", "Gemini 3.5", "PostgreSQL DLQ", "Gmail HITL"],
+    screenshot: "/screenshots/n8n-07a.png",
+    repoUrl:
+      "https://github.com/dev-St0ic/n8n-ai-automations#project-7-hubspot-crm-revenue-ops-pipeline--global-error-monitor--dlq",
+  },
+  {
     id: "06",
     code: "06",
     title: "Zero-Typing Facebook Page & Reels Auto-Poster",
@@ -325,16 +342,16 @@ export const TECH_STACK_EXPLORER: TechStackItem[] = [
     name: "n8n (Self-Hosted)",
     category: "AI & Automation",
     role: "Workflow & Agent Orchestration",
-    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n Portfolio (8 workflows)"],
+    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n Portfolio (10 workflows)"],
     proof:
-      "Built multi-tool AI agents, bidirectional webhook bridges, pause/resume Gmail HITL approvals, Meta Reels publishing pipelines, and idempotent scheduled crons.",
+      "Built multi-tool AI agents, HubSpot CRM RevOps pipelines with PostgreSQL Dead-Letter Queues, pause/resume Gmail HITL approvals, Meta Reels publishing, and idempotent crons.",
   },
   {
     id: "gemini",
     name: "Google Gemini API",
     category: "AI & Automation",
     role: "Live Voice, Vision OCR & Audio",
-    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n 01–06"],
+    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n 01–07"],
     proof:
       "Integrated Gemini Live real-time WebSocket voice (v1alpha ephemeral tokens), 98%-accurate BIR receipt OCR, and Telegram voice-note transcription.",
   },
@@ -379,7 +396,7 @@ export const TECH_STACK_EXPLORER: TechStackItem[] = [
     name: "PostgreSQL / Neon / Drizzle",
     category: "Data & Infra",
     role: "Transactional Data & Concurrency Safety",
-    shippedIn: ["FrontDesk AI", "SnapLedger", "ResolveOps", "n8n 01–05"],
+    shippedIn: ["FrontDesk AI", "SnapLedger", "ResolveOps", "n8n 01–07"],
     proof:
       "Used partial unique indexes to stop double-booking race conditions, JSONB line-item storage, pgvector embeddings, and serverless Neon pooling.",
   },

@@ -1455,7 +1455,7 @@ export function PortfolioView() {
                 03 / Self-Hosted n8n Engineering
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                5 Production Systems · 8 Workflows
+                6 Production Systems · 10 Workflows
               </h2>
             </div>
 
@@ -1508,7 +1508,7 @@ export function PortfolioView() {
             <AnimatePresence mode="popLayout">
               {filteredSystems.map((sys, index) => {
                 const isFeaturedWide =
-                  n8nFilter === "All" && filteredSystems.length % 2 === 1 && index === 0;
+                  filteredSystems.length > 1 && filteredSystems.length % 2 === 1 && index === 0;
 
                 if (isFeaturedWide) {
                   return (
