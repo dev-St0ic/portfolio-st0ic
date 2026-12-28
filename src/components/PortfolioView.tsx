@@ -260,7 +260,7 @@ export function PortfolioView() {
       {
         id: "action-theme",
         group: "Actions",
-        label: theme === "dark" ? "Switch to Light Canvas Mode" : "Switch to n8n Dark Canvas Mode",
+        label: theme === "dark" ? "Switch to Clean Light Mode" : "Switch to Obsidian Dark Mode",
         hint: "Theme",
         run: () => toggleTheme(),
       },
@@ -327,7 +327,7 @@ export function PortfolioView() {
         className="sticky top-0 z-30 backdrop-blur-md"
         style={{
           backgroundColor:
-            theme === "dark" ? "rgba(17, 17, 20, 0.88)" : "rgba(250, 248, 246, 0.88)",
+            theme === "dark" ? "rgba(11, 12, 14, 0.88)" : "rgba(247, 247, 248, 0.88)",
           borderBottom: "1px solid var(--border)",
         }}
       >
