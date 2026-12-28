@@ -83,6 +83,13 @@ export const HERO_SYSTEMS_LEDGER: SystemTelemetryRow[] = [
     status: "Active",
     href: "#automations",
   },
+  {
+    id: "facebook-reels",
+    name: "Workflow 06 · Facebook & Reels",
+    kind: "Drive → Gemini → Meta Reels API",
+    status: "Active",
+    href: "#automations",
+  },
 ];
 
 export interface ArchitectureStep {
