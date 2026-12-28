@@ -14,14 +14,17 @@ export const PROFILE = {
 
 export const PROOF_METRICS = [
   { value: "2 Live Apps", label: "Voice SaaS + Android APK" },
-  { value: "6 Systems", label: "10 Self-Hosted n8n Workflows" },
+  { value: "7 Systems", label: "11 Self-Hosted n8n Workflows" },
   { value: "98% OCR", label: "Gemini Vision BIR Receipt Accuracy" },
   { value: "Backend Lead", label: "Production HRIS, ESS & CRM" },
 ];
 
 export const STACK_MARQUEE_ITEMS = [
   "n8n Self-Hosted",
+  "Stripe Webhooks (HMAC)",
   "HubSpot CRM API",
+  "Notion API",
+  "Discord Webhooks",
   "Google Gemini Live Voice",
   "Gemini Vision & Audio",
   "Meta Graph & Reels API",
@@ -67,16 +70,16 @@ export const HERO_SYSTEMS_LEDGER: SystemTelemetryRow[] = [
     external: true,
   },
   {
-    id: "hubspot-revops",
-    name: "Workflow 07 · HubSpot RevOps",
-    kind: "CRM Sync · Gemini · Error DLQ",
+    id: "stripe-onboarding",
+    name: "Workflow 08 · Stripe Onboarding",
+    kind: "HMAC · Notion · HubSpot · Discord",
     status: "Active",
     href: "#automations",
   },
   {
-    id: "reels",
-    name: "Workflow 06 · Reels Engine",
-    kind: "Drive → Gemini → Meta API",
+    id: "hubspot-revops",
+    name: "Workflow 07 · HubSpot RevOps",
+    kind: "CRM Sync · Gemini · Error DLQ",
     status: "Active",
     href: "#automations",
   },
@@ -225,6 +228,23 @@ export interface N8nSystem {
 
 export const N8N_SYSTEMS: N8nSystem[] = [
   {
+    id: "08",
+    code: "08",
+    title: "Stripe Payment → Automated Client Onboarding & Deal Closer",
+    category: "Finance & Ops",
+    summary:
+      "13-node cryptographic payment-to-onboarding pipeline: verifies Stripe HMAC-SHA256 webhook signatures with a 5-minute replay window, enforces atomic PostgreSQL event idempotency (ON CONFLICT DO NOTHING), provisions a Google Drive client folder and Notion onboarding board, closes a HubSpot Deal as Closed Won, pings Discord, emails welcome links via Gmail, and writes full audit IDs to PostgreSQL.",
+    reliability: [
+      "HMAC-SHA256 signature verification + 5-min replay-attack guard",
+      "Atomic Postgres stripe_event_id deduplication stops duplicate onboarding",
+      "Fault-tolerant Discord alert + linked 07b Dead-Letter Error Queue",
+    ],
+    stack: ["n8n", "Stripe HMAC", "Notion API", "HubSpot CRM", "Discord", "PostgreSQL"],
+    screenshot: "/screenshots/n8n-08.png",
+    repoUrl:
+      "https://github.com/dev-St0ic/n8n-ai-automations#project-8-stripe-payment--automated-client-onboarding--hubspot-deal-closer",
+  },
+  {
     id: "07",
     code: "07a · 07b",
     title: "HubSpot CRM Revenue-Ops Pipeline & Global Error DLQ",
@@ -342,9 +362,9 @@ export const TECH_STACK_EXPLORER: TechStackItem[] = [
     name: "n8n (Self-Hosted)",
     category: "AI & Automation",
     role: "Workflow & Agent Orchestration",
-    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n Portfolio (10 workflows)"],
+    shippedIn: ["FrontDesk AI", "SnapLedger Mobile", "n8n Portfolio (11 workflows)"],
     proof:
-      "Built multi-tool AI agents, HubSpot CRM RevOps pipelines with PostgreSQL Dead-Letter Queues, pause/resume Gmail HITL approvals, Meta Reels publishing, and idempotent crons.",
+      "Built Stripe HMAC client onboarding (Notion, HubSpot, Drive, Discord), RevOps CRM pipelines with Postgres Dead-Letter Queues, multi-tool AI agents, Gmail HITL approvals, and Meta Reels automation.",
   },
   {
     id: "gemini",
@@ -396,7 +416,7 @@ export const TECH_STACK_EXPLORER: TechStackItem[] = [
     name: "PostgreSQL / Neon / Drizzle",
     category: "Data & Infra",
     role: "Transactional Data & Concurrency Safety",
-    shippedIn: ["FrontDesk AI", "SnapLedger", "ResolveOps", "n8n 01–07"],
+    shippedIn: ["FrontDesk AI", "SnapLedger", "ResolveOps", "n8n 01–08"],
     proof:
       "Used partial unique indexes to stop double-booking race conditions, JSONB line-item storage, pgvector embeddings, and serverless Neon pooling.",
   },
