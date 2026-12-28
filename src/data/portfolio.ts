@@ -9,7 +9,7 @@ export const PROFILE = {
   linkedin: "https://www.linkedin.com/in/jerald-reyes-775b52455/",
   headline: "Full-Stack Engineer. I Turn Manual Ops Into Live AI Systems.",
   subheadline:
-    "I'm Jerald Reyes — from production HRIS & CRM backends to self-hosted n8n agents, Voice AI SaaS, and Android apps. Everything below is wired to real databases and live to test.",
+    "Hi, I'm Jerald Reyes. I build production HRIS & CRM backends, self-hosted n8n workflows, voice AI web apps, and mobile OCR tools. Every project below runs on real databases and is open to test or inspect.",
 };
 
 export const PROOF_METRICS = [
