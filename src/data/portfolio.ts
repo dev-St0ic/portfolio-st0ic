@@ -376,6 +376,15 @@ export const TECH_STACK_EXPLORER: TechStackItem[] = [
       "Integrated Gemini Live real-time WebSocket voice (v1alpha ephemeral tokens), 98%-accurate BIR receipt OCR, and Telegram voice-note transcription.",
   },
   {
+    id: "crm-stripe-notion",
+    name: "HubSpot, Stripe & Notion APIs",
+    category: "AI & Automation",
+    role: "RevOps CRM, HMAC Payments & Ops",
+    shippedIn: ["Workflow 07a RevOps", "Workflow 08 Onboarding"],
+    proof:
+      "Integrated HubSpot Service Key CRM sync, Stripe HMAC-SHA256 webhook verification with 5-minute replay guards, Notion onboarding databases, and Discord team alerts.",
+  },
+  {
     id: "rag-mcp",
     name: "Hybrid RAG & MCP",
     category: "AI & Automation",
@@ -412,6 +421,15 @@ export const TECH_STACK_EXPLORER: TechStackItem[] = [
       "Led backend & database architecture for production HRIS, mobile-first ESS, biometric DTR computation, leave ledgers, RBAC/ACL security, and CRM modules.",
   },
   {
+    id: "webhooks-apis",
+    name: "REST APIs & Webhooks",
+    category: "Full-Stack & Mobile",
+    role: "Event-Driven Integrations & Auth",
+    shippedIn: ["FrontDesk AI", "SnapLedger", "n8n 03–08"],
+    proof:
+      "Built signed bidirectional webhooks, OAuth2 production flows, encrypted Header Auth for Meta 3-step Reels uploads, and clean API contracts across services.",
+  },
+  {
     id: "postgres",
     name: "PostgreSQL / Neon / Drizzle",
     category: "Data & Infra",
@@ -419,6 +437,15 @@ export const TECH_STACK_EXPLORER: TechStackItem[] = [
     shippedIn: ["FrontDesk AI", "SnapLedger", "ResolveOps", "n8n 01–08"],
     proof:
       "Used partial unique indexes to stop double-booking race conditions, JSONB line-item storage, pgvector embeddings, and serverless Neon pooling.",
+  },
+  {
+    id: "dlq-idempotency",
+    name: "Dead-Letter Queues & Audit SQL",
+    category: "Data & Infra",
+    role: "Error Recovery & Deduplication",
+    shippedIn: ["Workflow 07b Error DLQ", "Workflow 08 Onboarding"],
+    proof:
+      "Designed atomic ON CONFLICT DO NOTHING event locks and a global Postgres Dead-Letter Queue (n8n_dead_letter_queue) with ops email alerting.",
   },
   {
     id: "docker",

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Jerald Reyes — AI Automation & Full-Stack Engineer",
     description:
-      "Live demos: FrontDesk AI (Real-Time Voice SaaS), SnapLedger Mobile (Android APK + Gemini Vision OCR), and 5 Production n8n AI Systems.",
+      "Live demos: FrontDesk AI (Real-Time Voice SaaS), SnapLedger Mobile (Android APK + Gemini Vision OCR), and 7 Production n8n AI Systems (11 Workflows).",
     type: "website",
   },
 };
@@ -19,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

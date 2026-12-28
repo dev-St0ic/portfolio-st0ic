@@ -75,7 +75,7 @@ interface CommandItem {
 }
 
 export function PortfolioView() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [activeNav, setActiveNav] = useState<string>("flagships");
   const [manilaTime, setManilaTime] = useState<string>("");
 
@@ -260,7 +260,7 @@ export function PortfolioView() {
       {
         id: "action-theme",
         group: "Actions",
-        label: theme === "light" ? "Switch to Monochrome Dark Mode" : "Switch to Editorial Light Mode",
+        label: theme === "dark" ? "Switch to Light Canvas Mode" : "Switch to n8n Dark Canvas Mode",
         hint: "Theme",
         run: () => toggleTheme(),
       },
@@ -327,7 +327,7 @@ export function PortfolioView() {
         className="sticky top-0 z-30 backdrop-blur-md"
         style={{
           backgroundColor:
-            theme === "light" ? "rgba(246, 245, 241, 0.86)" : "rgba(14, 14, 13, 0.86)",
+            theme === "dark" ? "rgba(17, 17, 20, 0.88)" : "rgba(250, 248, 246, 0.88)",
           borderBottom: "1px solid var(--border)",
         }}
       >
@@ -371,7 +371,7 @@ export function PortfolioView() {
                       layoutId="activeNavDot"
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
                       className="absolute bottom-[-3px] left-0 right-0 h-[1.5px]"
-                      style={{ backgroundColor: "var(--ink)" }}
+                      style={{ backgroundColor: "var(--accent)" }}
                     />
                   ) : null}
                 </a>
@@ -471,7 +471,7 @@ export function PortfolioView() {
         {/* Hairline Reading Progress */}
         <motion.div
           className="h-[2px] origin-left"
-          style={{ scaleX, backgroundColor: "var(--ink)" }}
+          style={{ scaleX, backgroundColor: "var(--accent)" }}
         />
       </header>
 
@@ -512,7 +512,7 @@ export function PortfolioView() {
                 <span className="block">Full-Stack Engineer.</span>
                 <span className="mt-1 block" style={{ color: "var(--ink-muted)" }}>
                   I Turn Manual Ops Into{" "}
-                  <span style={{ color: "var(--ink)" }}>Live AI Systems.</span>
+                  <span style={{ color: "var(--accent)" }}>Live AI Systems.</span>
                 </span>
               </h1>
 
@@ -787,7 +787,7 @@ export function PortfolioView() {
             <div>
               <p
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
-                style={{ color: "var(--ink-muted)" }}
+                style={{ color: "var(--accent)" }}
               >
                 01 / Live Flagship Products
               </p>
@@ -1267,7 +1267,7 @@ export function PortfolioView() {
             <div>
               <p
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
-                style={{ color: "var(--ink-muted)" }}
+                style={{ color: "var(--accent)" }}
               >
                 02 / Interactive System Architecture
               </p>
@@ -1377,8 +1377,8 @@ export function PortfolioView() {
                     className="relative flex flex-col justify-between rounded-xl border p-4 text-left transition-all"
                     style={{
                       backgroundColor: isActive ? "var(--surface-subtle)" : "var(--surface)",
-                      borderColor: isActive ? "var(--ink)" : "var(--border)",
-                      boxShadow: isActive ? "0 6px 20px rgba(0,0,0,0.07)" : "none",
+                      borderColor: isActive ? "var(--accent)" : "var(--border)",
+                      boxShadow: isActive ? "0 0 0 1px var(--accent-border), 0 8px 24px rgba(0,0,0,0.22)" : "none",
                     }}
                   >
                     <div>
@@ -1450,7 +1450,7 @@ export function PortfolioView() {
             <div>
               <p
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
-                style={{ color: "var(--ink-muted)" }}
+                style={{ color: "var(--accent)" }}
               >
                 03 / Self-Hosted n8n Engineering
               </p>
@@ -1495,7 +1495,7 @@ export function PortfolioView() {
                         layoutId="n8nFilterUnderline"
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
                         className="absolute bottom-[-1px] left-0 right-0 h-[2px]"
-                        style={{ backgroundColor: "var(--ink)" }}
+                        style={{ backgroundColor: "var(--accent)" }}
                       />
                     ) : null}
                   </button>
@@ -1627,7 +1627,7 @@ export function PortfolioView() {
                                 }}
                               >
                                 <Expand className="h-2.5 w-2.5" />
-                                <span>Inspect 15 Nodes</span>
+                                <span>Inspect Workflow</span>
                               </span>
                             </motion.button>
                           </div>
@@ -1736,7 +1736,7 @@ export function PortfolioView() {
           </motion.div>
         </section>
 
-        {/* Section 04: Interactive Tech Stack Proof Explorer */}
+        {/* Section 04: Interactive Tech Stack — n8n Node Canvas + Inspector Drawer */}
         <motion.section
           id="stack"
           initial={{ opacity: 0, y: 20 }}
@@ -1752,7 +1752,7 @@ export function PortfolioView() {
             <div>
               <p
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
-                style={{ color: "var(--ink-muted)" }}
+                style={{ color: "var(--accent)" }}
               >
                 04 / Interactive Tech Stack
               </p>
@@ -1802,71 +1802,138 @@ export function PortfolioView() {
             </div>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-12">
-            {/* Clickable Tech Matrix */}
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:col-span-7">
-              {filteredStack.map((item) => {
-                const isSelected = selectedTech.id === item.id;
-                const Icon = getStackCategoryIcon(item.category);
-                return (
-                  <motion.button
-                    key={item.id}
-                    type="button"
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => setSelectedTechId(item.id)}
-                    className="flex items-start gap-3 rounded-xl border p-4 text-left transition-all"
-                    style={{
-                      backgroundColor: isSelected ? "var(--surface)" : "var(--surface-subtle)",
-                      borderColor: isSelected ? "var(--ink)" : "var(--border)",
-                      boxShadow: isSelected ? "var(--card-shadow)" : "none",
-                    }}
-                  >
-                    <div
-                      className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
+          <div className="grid items-start gap-5 lg:grid-cols-12">
+            {/* Compact n8n-Style Node Selector Grid (Never Stretches Vertically) */}
+            <div
+              className="editorial-grid-bg rounded-2xl border p-4 sm:p-5 lg:col-span-7"
+              style={{
+                backgroundColor: "var(--surface-subtle)",
+                borderColor: "var(--border)",
+              }}
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <span
+                  className="font-mono-tabular text-[10.5px] font-semibold uppercase tracking-wider"
+                  style={{ color: "var(--ink-muted)" }}
+                >
+                  Production Nodes · {filteredStack.length} Tools
+                </span>
+                <span
+                  className="font-mono-tabular text-[10.5px]"
+                  style={{ color: "var(--ink-faint)" }}
+                >
+                  Select node to inspect
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 items-start gap-2.5 sm:grid-cols-2">
+                {filteredStack.map((item) => {
+                  const isSelected = selectedTech.id === item.id;
+                  const Icon = getStackCategoryIcon(item.category);
+                  return (
+                    <motion.button
+                      key={item.id}
+                      type="button"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.985 }}
+                      onClick={() => setSelectedTechId(item.id)}
+                      className="group relative flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition-all"
                       style={{
-                        backgroundColor: isSelected ? "var(--btn-bg)" : "var(--surface)",
-                        borderColor: isSelected ? "var(--btn-bg)" : "var(--border)",
-                        color: isSelected ? "var(--btn-ink)" : "var(--ink-secondary)",
+                        backgroundColor: isSelected ? "var(--surface-elevated)" : "var(--surface)",
+                        borderColor: isSelected ? "var(--accent)" : "var(--border)",
+                        boxShadow: isSelected
+                          ? "0 0 0 1px var(--accent-border), var(--card-shadow)"
+                          : "none",
                       }}
                     >
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold tracking-tight">{item.name}</div>
-                      <div className="mt-0.5 text-xs" style={{ color: "var(--ink-muted)" }}>
-                        {item.role}
+                      {/* n8n-style Left Input Port Dot */}
+                      <span
+                        className="absolute -left-[5px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full border"
+                        style={{
+                          backgroundColor: isSelected ? "var(--accent)" : "var(--surface)",
+                          borderColor: isSelected ? "var(--accent)" : "var(--border-strong)",
+                        }}
+                      />
+
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors"
+                          style={{
+                            backgroundColor: isSelected ? "var(--accent-bg)" : "var(--surface-subtle)",
+                            borderColor: isSelected ? "var(--accent-border)" : "var(--border)",
+                            color: isSelected ? "var(--accent)" : "var(--ink-secondary)",
+                          }}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="truncate text-[13px] font-bold tracking-tight">
+                            {item.name}
+                          </div>
+                          <div
+                            className="mt-0.5 truncate text-[11px]"
+                            style={{ color: "var(--ink-muted)" }}
+                          >
+                            {item.role}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </motion.button>
-                );
-              })}
+
+                      <span
+                        className="font-mono-tabular shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: isSelected ? "var(--accent-bg)" : "var(--surface-subtle)",
+                          borderColor: isSelected ? "var(--accent-border)" : "var(--border)",
+                          color: isSelected ? "var(--accent)" : "var(--ink-faint)",
+                        }}
+                      >
+                        {item.shippedIn.length}×
+                      </span>
+                    </motion.button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Live Proof Inspector Card */}
-            <div className="lg:col-span-5">
+            {/* n8n-Style Sticky Node Inspector Panel */}
+            <div className="lg:sticky lg:top-20 lg:col-span-5">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={selectedTech.id}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.22, ease: EASE_OUT }}
-                  className="editorial-card flex h-full flex-col justify-between rounded-2xl border p-6"
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2, ease: EASE_OUT }}
+                  className="editorial-card overflow-hidden rounded-2xl border"
                   style={{ borderColor: "var(--border-strong)" }}
                 >
-                  <div>
+                  <div
+                    className="flex items-center justify-between border-b px-5 py-3"
+                    style={{
+                      backgroundColor: "var(--surface-elevated)",
+                      borderColor: "var(--border)",
+                    }}
+                  >
                     <span
-                      className="font-mono-tabular inline-flex rounded-md border px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider"
-                      style={{
-                        backgroundColor: "var(--surface-subtle)",
-                        borderColor: "var(--border)",
-                        color: "var(--ink-muted)",
-                      }}
+                      className="font-mono-tabular text-[10.5px] font-semibold uppercase tracking-wider"
+                      style={{ color: "var(--accent)" }}
                     >
-                      {selectedTech.category}
+                      Node Inspector · {selectedTech.category}
                     </span>
-                    <h3 className="mt-3 text-xl font-bold tracking-tight">{selectedTech.name}</h3>
+                    <span
+                      className="font-mono-tabular inline-flex items-center gap-1.5 text-[10.5px] font-semibold"
+                      style={{ color: "var(--emerald)" }}
+                    >
+                      <span
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: "var(--emerald)" }}
+                      />
+                      Verified
+                    </span>
+                  </div>
+
+                  <div className="p-5 sm:p-6">
+                    <h3 className="text-xl font-bold tracking-tight">{selectedTech.name}</h3>
                     <p
                       className="mt-1 text-xs font-medium"
                       style={{ color: "var(--ink-muted)" }}
@@ -1880,36 +1947,36 @@ export function PortfolioView() {
                     >
                       {selectedTech.proof}
                     </p>
-                  </div>
 
-                  <div
-                    className="mt-6 pt-4"
-                    style={{ borderTop: "1px solid var(--border)" }}
-                  >
                     <div
-                      className="font-mono-tabular text-[10px] font-semibold uppercase tracking-widest"
-                      style={{ color: "var(--ink-faint)" }}
+                      className="mt-5 pt-4"
+                      style={{ borderTop: "1px solid var(--border)" }}
                     >
-                      Shipped In Production
-                    </div>
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
-                      {selectedTech.shippedIn.map((proj) => (
-                        <span
-                          key={proj}
-                          className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold"
-                          style={{
-                            backgroundColor: "var(--emerald-bg)",
-                            borderColor: "var(--emerald-border)",
-                            color: "var(--emerald)",
-                          }}
-                        >
+                      <div
+                        className="font-mono-tabular text-[10px] font-semibold uppercase tracking-widest"
+                        style={{ color: "var(--ink-faint)" }}
+                      >
+                        Shipped In Production
+                      </div>
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {selectedTech.shippedIn.map((proj) => (
                           <span
-                            className="h-1.5 w-1.5 rounded-full"
-                            style={{ backgroundColor: "var(--emerald)" }}
-                          />
-                          {proj}
-                        </span>
-                      ))}
+                            key={proj}
+                            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold"
+                            style={{
+                              backgroundColor: "var(--emerald-bg)",
+                              borderColor: "var(--emerald-border)",
+                              color: "var(--emerald)",
+                            }}
+                          >
+                            <span
+                              className="h-1.5 w-1.5 rounded-full"
+                              style={{ backgroundColor: "var(--emerald)" }}
+                            />
+                            {proj}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </motion.div>
@@ -1930,7 +1997,7 @@ export function PortfolioView() {
           <div className="mb-8 border-b pb-4" style={{ borderColor: "var(--border)" }}>
             <p
               className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
-              style={{ color: "var(--ink-muted)" }}
+              style={{ color: "var(--accent)" }}
             >
               05 / Production Experience &amp; Archive
             </p>
@@ -2053,7 +2120,7 @@ export function PortfolioView() {
             <div className="max-w-xl">
               <p
                 className="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest"
-                style={{ color: "var(--ink-muted)" }}
+                style={{ color: "var(--accent)" }}
               >
                 06 / Let&apos;s Build
               </p>
